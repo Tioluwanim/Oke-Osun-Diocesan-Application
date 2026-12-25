@@ -59,6 +59,7 @@ function apply(state: CmsState, p: ChangePayload, status: Status): CmsState {
     state.media.map((m) => (m.id === id ? { ...m, ...change } : m));
   if (p.kind === 'media') return { ...state, media: patch(p.assetId, { status }) };
   if (status !== 'approved') return state;
+  if (p.kind === 'broadcast') return { ...state, broadcast: p.broadcast };
   if (p.kind === 'slot') return { ...state, slots: { ...state.slots, [p.slot]: p.assetId } };
   if (p.kind === 'media-edit') return { ...state, media: patch(p.assetId, { caption: p.caption, alt: p.alt, album: p.album }) };
   return state;

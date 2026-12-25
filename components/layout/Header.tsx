@@ -13,7 +13,7 @@ function Chevron({ open }: { open: boolean }) {
   return <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`}><path d="m2 4 4 4 4-4" /></svg>;
 }
 
-export default function Header({ searchIndex }: { searchIndex: SearchEntry[] }) {
+export default function Header({ searchIndex, isLive }: { searchIndex: SearchEntry[]; isLive: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
@@ -63,12 +63,13 @@ export default function Header({ searchIndex }: { searchIndex: SearchEntry[] }) 
             </span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden h-full min-[1140px]:block">
+          <nav aria-label="Primary" className="hidden h-full min-[1200px]:block">
             <ul className="flex h-full">
               {BAR.map((item) =>
                 item.href !== undefined ? (
                   <li key={item.label}>
                     <Link href={item.href} aria-current={current(item.href)} className={`${bar} aria-[current=page]:text-crimson`}>
+                      {item.href === '/live' && isLive && <span className="h-2 w-2 animate-pulse rounded-full bg-crimson" aria-label="on air" role="img" />}
                       {item.label}
                       {pathname === item.href && underline}
                     </Link>
@@ -120,8 +121,8 @@ export default function Header({ searchIndex }: { searchIndex: SearchEntry[] }) 
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <SiteSearch index={searchIndex} />
-            <Link href="/support" className="btn btn-crimson btn-sm max-sm:hidden">Give</Link>
-            <button type="button" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-label="Open menu" className="grid h-10 w-10 place-items-center rounded border border-line min-[1140px]:hidden">
+            <Link href="/support" className="btn btn-crimson btn-sm max-[379px]:hidden max-sm:!px-3">Give</Link>
+            <button type="button" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-label="Open menu" className="grid h-10 w-10 place-items-center rounded border border-line min-[1200px]:hidden">
               <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>
           </div>

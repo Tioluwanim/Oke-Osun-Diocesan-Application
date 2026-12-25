@@ -1,33 +1,27 @@
 import type { Metadata } from 'next';
 import PageHeader from '@/components/ui/PageHeader';
-import GivingPanel from '@/components/forms/DonateWidget';
+import Notice from '@/components/ui/Notice';
+import GiveForm from '@/components/giving/GiveForm';
+import { givingEnabled, testMode } from '@/lib/payments/server';
+import { CATEGORIES, type CategoryId } from '@/lib/payments/shared';
+import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Support the Diocese' };
+export const metadata: Metadata = { title: 'Give', description: 'Give to the Diocese of Oke-Osun: tithes, offerings, mission, building, education and welfare.' };
+export const dynamic = 'force-dynamic';
 
-const CAUSES = [
-  ['Tithes', "Faithfully support God's work through your tithe."],
-  ['Thanksgiving offerings', "Express gratitude for God's goodness and faithfulness."],
-  ['Mission support', 'Help spread the Gospel through evangelism and church planting.'],
-  ['Education fund', 'Support diocesan schools, scholarships and Christian education.'],
-  ['Building projects', 'Support Diocese development and upcoming church buildings.'],
-  ['Welfare ministry', 'Provide assistance to widows, orphans and families in need.'],
-];
+export default function SupportPage({ searchParams }: { searchParams: { category?: string; cancelled?: string } }) {
+  const enabled = givingEnabled();
+  const category = CATEGORIES.find((c) => c.id === searchParams.category)?.id ?? ('general' satisfies CategoryId);
 
-export default function SupportPage() {
   return (
     <>
-      <PageHeader title="Partner in God's mission" intro="Support the Diocese in advancing the Gospel of Jesus Christ." crumbs={[{ label: 'Support' }]} />
-      <section className="section">
-        <div className="wrap grid gap-14 lg:grid-cols-[3fr_2fr]">
-          <div>
-            <p className="lead">Oke-Osun Diocese is committed to proclaiming the Gospel, strengthening our churches, supporting clergy, raising future leaders, caring for the vulnerable, and transforming communities through the love of Christ.</p>
-            <dl className="rows mt-10">
-              {CAUSES.map(([t, d]) => (
-                <div key={t} className="py-5"><dt className="font-display text-2xl">{t}</dt><dd className="text-muted">{d}</dd></div>
-              ))}
-            </dl>
-          </div>
-          <GivingPanel />
+      <PageHeader title="Partner in God's mission" intro="Your gift strengthens our churches, supports clergy, raises future leaders and cares for families in need." crumbs={[{ label: 'Give' }]} />
+      <section className="section !pt-10">
+        <div className="wrap space-y-8">
+          {searchParams.cancelled && <Notice title="Payment cancelled">You left checkout before paying. You can start again whenever you are ready.</Notice>}
+          {!enabled && <Notice title="Online payment is not switched on yet">You can look through the form, but no payment can be made here. To give now, call <a className="link" href={SITE.phoneHref}>{SITE.phone}</a>, and confirm any account number with the Secretariat before a transfer.</Notice>}
+          <blockquote className="max-w-2xl font-display text-2xl text-teal">“God loveth a cheerful giver.” <cite className="block font-sans text-base not-italic text-muted sm:inline">2 Corinthians 9:7</cite></blockquote>
+          <GiveForm enabled={enabled} testMode={testMode()} initialCategory={category} />
         </div>
       </section>
     </>

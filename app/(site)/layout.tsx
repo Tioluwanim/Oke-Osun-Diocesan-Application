@@ -1,6 +1,7 @@
 import Header from '@/components/layout/Header';
 import TopBar from '@/components/layout/TopBar';
 import { getSearchIndex } from '@/lib/search';
+import { getBroadcast } from '@/lib/live/server';
 import Footer from '@/components/layout/Footer';
 import SmoothScroll from '@/components/layout/SmoothScroll';
 
@@ -12,7 +13,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </a>
       <SmoothScroll />
       <TopBar />
-      <Header searchIndex={await getSearchIndex()} />
+      <Header searchIndex={await getSearchIndex()} isLive={(await getBroadcast()).confirmedLive} />
       <main id="main-content">{children}</main>
       <Footer />
     </>

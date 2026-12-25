@@ -34,6 +34,7 @@ export const NAV: NavGroup[] = [
   {
     label: 'Media',
     items: [
+      { label: 'Watch live', href: '/live', note: 'Services and broadcasts' },
       { label: 'Sermons', href: '/sermons' },
       { label: 'Gallery', href: '/gallery' },
       { label: 'Resources', href: '/resources' },
@@ -51,5 +52,6 @@ export const BAR: BarItem[] = [
   { label: 'News', href: '/news' },
   { label: 'Events', href: '/events' },
   { label: 'Media', items: NAV[3]!.items },
+  { label: 'Live', href: '/live' },
   { label: 'Contact', href: '/contact' },
 ];

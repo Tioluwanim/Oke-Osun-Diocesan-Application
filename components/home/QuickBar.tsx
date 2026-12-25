@@ -20,7 +20,7 @@ function nextService() {
 const ACTIONS: [string, string][] = [
   ['Find your archdeaconry', '/archdeaconries'],
   ['Ask for prayer', '/prayer'],
-  ['Hear a sermon', '/sermons'],
+  ['Watch live', '/live'],
   ['Give', '/support'],
 ];
 

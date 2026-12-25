@@ -12,6 +12,10 @@ import { longDate } from '@/lib/format';
 function Preview({ state, request }: { state: CmsState; request: ChangeRequest }) {
   const p = request.payload;
   if (p.kind === 'announcement') return <p className="whitespace-pre-line rounded bg-paper p-4">{p.body}</p>;
+  if (p.kind === 'broadcast') {
+    const b = p.broadcast;
+    return <p className="whitespace-pre-line break-all rounded bg-paper p-4">{[`Status: ${b.status}`, b.title, b.url, b.startsAt.replace('T', ' '), b.description, b.nextTitle && `Next: ${b.nextTitle} ${b.nextStartsAt.replace('T', ' ')}`].filter(Boolean).join('\n')}</p>;
+  }
   const asset = state.media.find((m) => m.id === p.assetId);
   const figure = (label: string, src?: string) => (
     <figure className="w-40">

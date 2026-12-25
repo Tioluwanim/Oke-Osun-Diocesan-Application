@@ -17,6 +17,7 @@ const LINKS: { href: string; label: string; bishopOnly?: boolean }[] = [
   { href: '/admin', label: 'Overview' },
   { href: '/admin/media', label: 'Media Library' },
   { href: '/admin/appearance', label: 'Website Appearance' },
+  { href: '/admin/live', label: 'Live Stream' },
   { href: '/admin/approvals', label: 'Approval Center' },
   { href: '/admin/content', label: 'Content', bishopOnly: true },
   { href: '/admin/events', label: 'Events', bishopOnly: true },

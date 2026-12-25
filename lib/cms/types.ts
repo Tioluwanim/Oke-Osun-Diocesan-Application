@@ -1,3 +1,5 @@
+import type { Broadcast } from '@/lib/live/types';
+
 export type Role = 'bishop' | 'media';
 
 export interface MediaAsset {
@@ -17,6 +19,7 @@ export type ChangePayload =
   | { kind: 'slot'; slot: string; assetId: string }
   | { kind: 'media'; assetId: string }
   | { kind: 'media-edit'; assetId: string; caption: string; alt: string; album: string }
+  | { kind: 'broadcast'; broadcast: Broadcast }
   | { kind: 'announcement'; title: string; body: string };
 
 export interface ChangeRequest {
@@ -36,4 +39,5 @@ export interface CmsState {
   slots: Record<string, string>; // slot id -> approved asset id
   requests: ChangeRequest[];
   admins: Admin[];
+  broadcast?: Broadcast; // approved preview for /live
 }

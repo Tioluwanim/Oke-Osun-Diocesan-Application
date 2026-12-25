@@ -23,6 +23,8 @@ export interface Sermon {
   videoUrl?: string;
   youtubeId?: string;
   downloadUrl?: string;
+  series?: string;
+  duration?: string; // e.g. "34 minutes"
   image?: string;
 }
 
