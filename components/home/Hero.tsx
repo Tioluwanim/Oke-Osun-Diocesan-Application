@@ -48,7 +48,7 @@ export default function Hero() {
     <section ref={ref} className="on-dark relative overflow-hidden bg-night text-white">
       <div data-light aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(55%_70%_at_74%_55%,rgba(240,189,39,0.28),rgba(168,15,32,0.5)_45%,transparent_75%)]" />
       <div data-lamp aria-hidden="true" className="pointer-events-none absolute -left-64 -top-64 h-[32rem] w-[32rem] rounded-full bg-[radial-gradient(closest-side,rgba(240,189,39,0.2),transparent)] opacity-0" />
-      <div className="wrap relative grid gap-12 pt-14 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-[1fr_1.05fr] lg:items-center lg:pt-0">
+      <div className="wrap relative grid gap-12 pt-14 lg:min-h-[min(calc(100svh-7.5rem),52rem)] lg:grid-cols-[1fr_1.05fr] lg:items-center lg:pt-0">
         <div className="lg:py-20">
           <h1 className="[font-size:clamp(3.75rem,9vw,8.5rem)] leading-[0.92]">
             <span className="block overflow-hidden pb-2 pt-[0.12em]"><span data-line className="block">Shine</span></span>
@@ -64,9 +64,9 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="mx-auto grid w-full max-w-2xl grid-cols-[1fr_1.45fr_1fr] items-end gap-2 sm:gap-4 lg:self-end">
+        <div className="mx-auto grid h-[22rem] w-full max-w-2xl grid-cols-[1fr_1.45fr_1fr] items-end gap-2 sm:h-[30rem] sm:gap-4 lg:h-[min(72svh,40rem)] lg:self-end">
           {(['home.hero.left', 'home.hero.main', 'home.hero.right'] as const).map((slot, i) => (
-            <div key={slot} data-window className={`arch relative ${i === 1 ? 'aspect-[2/3.35]' : 'aspect-[1/2.3]'}`}>
+            <div key={slot} data-window className={`arch relative ${i === 1 ? 'h-full' : i === 0 ? 'h-[82%]' : 'h-[74%]'}`}>
               <SiteImage slot={slot} priority sizes={i === 1 ? '(max-width: 1024px) 45vw, 300px' : '(max-width: 1024px) 30vw, 200px'} />
             </div>
           ))}

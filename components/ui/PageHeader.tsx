@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SectionNav from './SectionNav';
 import SiteImage from '@/components/media/SiteImage';
 import type { SlotId } from '@/lib/cms/slots';
 
@@ -15,8 +16,19 @@ export default function PageHeader({ title, intro, crumbs = [], slot, children }
   return (
     <header className="on-dark relative overflow-hidden bg-night text-white">
       <div aria-hidden="true" className="absolute inset-y-0 right-0 w-3/4 bg-[radial-gradient(60%_80%_at_75%_100%,rgba(168,15,32,0.75),transparent_70%)]" />
+      {!slot && (
+        // Lancet windows drawn in gold line, after the cathedral's.
+        <svg aria-hidden="true" viewBox="0 0 300 200" fill="none" stroke="currentColor" className="pointer-events-none absolute bottom-0 right-[4%] hidden h-[85%] text-gold/35 md:block">
+          {[0, 100, 200].map((x, i) => {
+            const top = i === 1 ? 8 : 52;
+            return [0, 9].map((n) => (
+              <path key={`${x}-${n}`} d={`M${x + 10 + n} 200V${top + 62}Q${x + 10 + n} ${top + 22 + n} ${x + 50} ${top + n}Q${x + 90 - n} ${top + 22 + n} ${x + 90 - n} ${top + 62}V200`} />
+            ));
+          })}
+        </svg>
+      )}
       <div className={`wrap relative grid gap-10 ${slot ? 'md:grid-cols-[1.5fr_1fr] md:items-end' : ''}`}>
-        <div className={`py-12 sm:py-20 ${slot ? 'md:py-24' : ''}`}>
+        <div className={`py-10 sm:py-16 ${slot ? 'md:py-20' : ''}`}>
           <nav aria-label="Breadcrumb">
             <ol className="flex flex-wrap gap-2 text-sm text-white/65">
               {[{ label: 'Home', href: '/' }, ...crumbs].map((c, i) => (
@@ -37,6 +49,7 @@ export default function PageHeader({ title, intro, crumbs = [], slot, children }
           </div>
         )}
       </div>
+      <SectionNav />
     </header>
   );
 }

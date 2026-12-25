@@ -5,7 +5,7 @@ export const NAV: NavGroup[] = [
   {
     label: 'The Diocese',
     items: [
-      { label: 'About', href: '/about', note: 'Vision, mission and story' },
+      { label: 'About the Diocese', href: '/about', note: 'Vision, mission and story' },
       { label: 'The Bishop', href: '/about/bishop', note: 'Biography and welcome' },
       { label: 'Clergy', href: '/clergy', note: 'Directory' },
       { label: 'Archdeaconries', href: '/archdeaconries', note: 'Find yours' },
@@ -39,4 +39,17 @@ export const NAV: NavGroup[] = [
       { label: 'Resources', href: '/resources' },
     ],
   },
+];
+
+/** The desktop navbar: plain links, with a dropdown only where a section has several pages. */
+export type BarItem = { label: string; href: string; items?: undefined } | { label: string; href?: undefined; items: NavItem[] };
+
+export const BAR: BarItem[] = [
+  { label: 'Home', href: '/' },
+  { label: 'About', items: NAV[0]!.items },
+  { label: 'Church life', items: NAV[1]!.items },
+  { label: 'News', href: '/news' },
+  { label: 'Events', href: '/events' },
+  { label: 'Media', items: NAV[3]!.items },
+  { label: 'Contact', href: '/contact' },
 ];

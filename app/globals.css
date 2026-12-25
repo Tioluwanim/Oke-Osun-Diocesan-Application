@@ -20,6 +20,7 @@
 
 @layer base {
   body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+  [id] { scroll-margin-top: 6rem; }
   h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 500; line-height: 1.08; letter-spacing: -0.015em; text-wrap: balance; }
   h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); }
   h2 { font-size: clamp(2rem, 3.4vw, 3.25rem); }
@@ -69,6 +70,9 @@
   .sweep:hover, .sweep:focus-visible { background-size: 100% 3px; padding-left: .6rem; color: var(--color-gold); }
   .row-link { transition: background-color .25s, padding .35s var(--ease-out-soft); }
   .row-link:hover, .row-link:focus-visible { background: #fff; padding-inline: 1rem; box-shadow: inset 4px 0 0 var(--color-crimson); }
+
+  .drawer[open] { animation: drawer-in .3s var(--ease-out-soft); }
+  @keyframes drawer-in { from { transform: translateX(100%); } }
 
   .rise { animation: rise .8s var(--ease-out-soft) both; }
   .rise-late { animation-delay: .12s; }
