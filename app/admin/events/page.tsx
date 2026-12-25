@@ -1,35 +1,25 @@
 import type { Metadata } from 'next';
+import { AdminTitle } from '@/components/admin/ui';
 import { getEvents } from '@/lib/api';
+import { longDate } from '@/lib/format';
 
-export const metadata: Metadata = { title: 'Admin · Events' };
+export const metadata: Metadata = { title: 'Admin: Events' };
 
 export default async function AdminEventsPage() {
   const events = await getEvents();
   return (
-    <section className="section bg-white">
-      <div className="container-diocese">
-        <h1>Manage Events</h1>
-        <div className="mt-6 overflow-x-auto rounded-card border border-line">
-          <table className="w-full min-w-[600px] text-left text-base">
-            <thead className="bg-cream">
-              <tr>
-                <th className="p-4 font-semibold text-navy">Title</th>
-                <th className="p-4 font-semibold text-navy">Date</th>
-                <th className="p-4 font-semibold text-navy">Location</th>
-              </tr>
-            </thead>
-            <tbody>
-              {events.map((e) => (
-                <tr key={e.id} className="border-t border-line">
-                  <td className="p-4">{e.title}</td>
-                  <td className="p-4">{e.date}</td>
-                  <td className="p-4">{e.location}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <>
+      <AdminTitle title="Events">Read-only until the backend is connected.</AdminTitle>
+      <div className="panel overflow-x-auto">
+        <table className="w-full min-w-[36rem] text-left text-sm">
+          <thead className="border-b border-line"><tr>{['Title', 'Date', 'Venue'].map((h) => <th key={h} className="p-4">{h}</th>)}</tr></thead>
+          <tbody>
+            {events.map((e) => (
+              <tr key={e.id} className="border-b border-line"><td className="p-4 font-bold">{e.title}</td><td className="p-4 whitespace-nowrap">{longDate(e.date)}</td><td className="p-4">{e.location}</td></tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-    </section>
+    </>
   );
 }

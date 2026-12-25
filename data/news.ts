@@ -1,5 +1,6 @@
 import { NewsArticle } from '@/types';
 
+// UNVERIFIED: confirm these stories with the diocesan office before launch.
 export const news: NewsArticle[] = [
   {
     id: 'news-001',
@@ -10,7 +11,6 @@ export const news: NewsArticle[] = [
     date: '2026-08-12',
     category: 'Diocesan News',
     author: 'Diocesan Communications',
-    image: '/images/news3.png',
   },
   {
     id: 'news-002',
@@ -21,6 +21,5 @@ export const news: NewsArticle[] = [
     date: '2026-08-05',
     category: 'Giving',
     author: 'Diocesan Communications',
-    image: '/images/events.png',
   },
 ];

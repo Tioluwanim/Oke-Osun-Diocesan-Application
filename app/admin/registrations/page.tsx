@@ -1,20 +1,14 @@
 import type { Metadata } from 'next';
+import { AdminTitle } from '@/components/admin/ui';
 import EmptyState from '@/components/ui/EmptyState';
 
-export const metadata: Metadata = { title: 'Admin · Registrations' };
+export const metadata: Metadata = { title: 'Admin: Registrations' };
 
 export default function AdminRegistrationsPage() {
   return (
-    <section className="section bg-white">
-      <div className="container-diocese">
-        <h1>Registrations & Hostel Assignments</h1>
-        <div className="mt-6">
-          <EmptyState
-            title="No registrations to display."
-            message="Registration records live on the backend once it is connected — this view will list them with hostel and room assignment controls."
-          />
-        </div>
-      </div>
-    </section>
+    <>
+      <AdminTitle title="Registrations" />
+      <EmptyState title="No registrations to show" message="Registration records and hostel assignment need the backend, which is not connected." />
+    </>
   );
 }

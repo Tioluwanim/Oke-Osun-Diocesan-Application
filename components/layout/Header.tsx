@@ -1,53 +1,136 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import MobileNavigation from './MobileNavigation';
-import { NAV_LINKS } from './nav-links';
+import { usePathname } from 'next/navigation';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { NAV } from './nav';
 
 export default function Header() {
-  const [groupsOpen, setGroupsOpen] = useState(false);
-  const primaryLinks = NAV_LINKS.filter((link) => ['Home', 'About', 'Bishop', 'Events', 'Programs & Registration', 'Contact'].includes(link.label));
-  const moreLinks = NAV_LINKS.filter((link) => !primaryLinks.includes(link));
+  const pathname = usePathname();
+  const [open, setOpen] = useState<string | null>(null);
+  const [drawer, setDrawer] = useState(false);
+  const header = useRef<HTMLElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => { setOpen(null); setDrawer(false); }, [pathname]);
+
+  useEffect(() => {
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !header.current?.contains(e.target as Node)) setOpen(null);
+    };
+    document.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', close);
+    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
+  }, []);
+
+  // A native modal dialog gives focus trapping, Escape and focus return.
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (drawer && !d.open) d.showModal();
+    if (!drawer && d.open) d.close();
+    document.documentElement.style.overflow = drawer ? 'hidden' : '';
+  }, [drawer]);
+
+  const current = (href: string) => (pathname === href ? 'page' : undefined);
+  const group = NAV.find((g) => g.label === open);
 
   return (
-    <header className="site-header sticky top-0 z-50 border-b border-white/10 bg-navy/90 backdrop-blur-xl">
-      <div className="container-diocese flex h-20 items-center justify-between gap-4">
-        <Link href="/" className="group flex shrink-0 items-center gap-3 py-2 transition-transform duration-300 hover:-translate-y-0.5">
-          <div className="flex h-12 w-12 items-center justify-center">
-            <Image src="/images/logo-transparent.png" alt="Oke-Osun Diocese logo" width={48} height={48} priority className="h-11 w-11 object-contain" />
-          </div>
-          <span className="font-display text-base leading-tight text-white sm:text-lg lg:text-xl">
-            Diocese of<br className="sm:hidden" /> Oke-Osun
-          </span>
-        </Link>
-
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 p-1.5 shadow-inner shadow-white/5 backdrop-blur-md">
-            {primaryLinks.map((link) => (
-              <li key={link.href} className="relative">
-                <Link href={link.href} className="nav-link flex min-h-[48px] items-center rounded-full px-4 text-base font-medium text-white/90 hover:bg-white/10 hover:text-gold">{link.label}</Link>
-              </li>
-            ))}
-            <li className="relative">
-              <button type="button" onClick={() => setGroupsOpen((value) => !value)} aria-expanded={groupsOpen} aria-haspopup="menu" className="nav-link flex min-h-[48px] items-center gap-2 rounded-full px-4 text-base font-medium text-white/90 hover:bg-white/10 hover:text-gold">
-                More <span aria-hidden="true" className={`transition-transform ${groupsOpen ? 'rotate-180' : ''}`}>⌄</span>
-              </button>
-              {groupsOpen && <ul role="menu" className="absolute right-0 top-[calc(100%+10px)] grid min-w-[230px] gap-1 rounded-2xl border border-line bg-white p-2 shadow-diocese">
-                {moreLinks.map((link) => <li key={link.href} role="none"><Link role="menuitem" href={link.href} onClick={() => setGroupsOpen(false)} className="flex min-h-[48px] items-center rounded-xl px-4 text-base text-navy transition-colors hover:bg-cream hover:text-blue">{link.label}</Link></li>)}
-              </ul>}
-            </li>
-          </ul>
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <Link href="/support" className="hidden sm:inline-flex min-h-[48px] items-center justify-center rounded-full bg-gold px-5 text-base font-semibold text-navy transition-all duration-200 hover:bg-gold-light hover:shadow-[0_8px_20px_rgba(201,162,39,0.25)]">
-            Support
+    <MotionConfig reducedMotion="user">
+      <header ref={header} className="sticky top-0 z-50 border-b border-line bg-white">
+        <div className="h-1 bg-crimson" />
+        <div className="wrap flex h-[4.75rem] items-center justify-between gap-6">
+          <Link href="/" className="flex items-center gap-3">
+            <Image src="/images/crest.png" alt="" width={48} height={56} priority className="h-14 w-auto" />
+            <span className="font-display text-xl leading-none">
+              Diocese of Oke-Osun
+              <span className="mt-1 hidden font-sans text-xs text-muted sm:block">Church of Nigeria, Anglican Communion</span>
+            </span>
           </Link>
-          <MobileNavigation />
+
+          <nav aria-label="Primary" className="hidden h-full items-stretch gap-1 xl:flex">
+            {NAV.map((g) => (
+              <button
+                key={g.label}
+                type="button"
+                aria-expanded={open === g.label}
+                aria-controls="nav-panel"
+                onClick={() => setOpen(open === g.label ? null : g.label)}
+                className={`border-b-[3px] px-3.5 pt-[3px] text-[0.95rem] font-bold ${open === g.label || g.items.some((i) => i.href === pathname) ? 'border-crimson text-crimson' : 'border-transparent hover:text-crimson'}`}
+              >
+                {g.label}
+              </button>
+            ))}
+            <Link href="/contact" aria-current={current('/contact')} className="flex items-center px-3.5 text-[0.95rem] font-bold hover:text-crimson">Contact</Link>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            <Link href="/support" className="btn btn-crimson btn-sm max-sm:hidden">Give</Link>
+            <button type="button" className="btn btn-line btn-sm xl:hidden" onClick={() => setDrawer(true)} aria-haspopup="dialog">Menu</button>
+          </div>
         </div>
-      </div>
-    </header>
+
+        <AnimatePresence>
+          {group && (
+            <motion.div
+              id="nav-panel"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="on-dark absolute inset-x-0 top-full hidden bg-night text-white xl:block"
+            >
+              <div className="wrap grid grid-cols-[1fr_2fr] gap-10 py-10">
+                <p className="font-display text-4xl">{group.label}</p>
+                <ul className="grid grid-cols-3 gap-x-8">
+                  {group.items.map((i) => (
+                    <li key={i.href} className="border-t border-white/15">
+                      <Link href={i.href} onClick={() => setOpen(null)} aria-current={current(i.href)} className="block py-4 hover:text-turquoise aria-[current=page]:text-gold">
+                        <span className="font-bold">{i.label}</span>
+                        {i.note && <span className="block text-sm text-white/60">{i.note}</span>}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <dialog ref={dialog} onClose={() => setDrawer(false)} aria-label="Menu" className="on-dark m-0 h-dvh max-h-none w-full max-w-none bg-night text-white">
+        <div data-lenis-prevent className="h-full overflow-y-auto">
+          <div className="wrap flex h-[5rem] items-center justify-between">
+            <Link href="/" onClick={() => setDrawer(false)} className="font-display text-xl">Diocese of Oke-Osun</Link>
+            <button type="button" className="btn btn-line btn-sm" onClick={() => setDrawer(false)}>Close</button>
+          </div>
+          <motion.nav
+            aria-label="Mobile"
+            className="wrap grid gap-8 pb-12 pt-4 sm:grid-cols-2"
+            initial={false}
+            animate={{ opacity: drawer ? 1 : 0, y: drawer ? 0 : 16 }}
+          >
+            {NAV.map((g) => (
+              <div key={g.label}>
+                <p className="mb-1 font-display text-3xl text-turquoise">{g.label}</p>
+                <ul>
+                  {g.items.map((i) => (
+                    <li key={i.href} className="border-b border-white/10">
+                      <Link href={i.href} onClick={() => setDrawer(false)} aria-current={current(i.href)} className="block py-3 aria-[current=page]:text-gold">{i.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div className="flex gap-3 sm:col-span-2">
+              <Link href="/support" onClick={() => setDrawer(false)} className="btn btn-gold flex-1">Give</Link>
+              <Link href="/contact" onClick={() => setDrawer(false)} className="btn btn-line flex-1">Contact</Link>
+            </div>
+          </motion.nav>
+        </div>
+      </dialog>
+    </MotionConfig>
   );
 }

@@ -46,7 +46,6 @@ export const events: Event[] = [
     description:
       'Camp Glory is a three-day youth conference themed “Rooted in Christ,” bringing young people together for worship, Bible teaching, and fellowship.',
     organizer: 'Anglican Youth Fellowship (AYF)',
-    image: '/images/hero2.png',
     registrationRequired: true,
     registrationUrl: '/programs/prog-youth-conference-2026',
   },
@@ -59,7 +58,7 @@ export const events: Event[] = [
     location: "Mrs. Sabainah Fasogbon Hall, Bishop's Court, Gbongan, Osun State",
     description: 'A joint gathering of the Diocese women organisations for prayer, teaching, fellowship, and service.',
     organizer: 'Diocesan Women Organisations',
-    image: '/images/hero3.png',
+    image: '/images/hero5.png',
     registrationRequired: false,
   },
   {
@@ -71,7 +70,6 @@ export const events: Event[] = [
     location: "St. John's Church, Odeomu",
     description: 'A diocesan celebration of God\'s blessings through worship, thanksgiving, giving, and fellowship.',
     organizer: 'Diocesan Secretariat',
-    image: '/images/hero4.png',
     registrationRequired: false,
   },
   {
@@ -83,7 +81,6 @@ export const events: Event[] = [
     location: "St. Paul's Cathedral, Gbongan",
     description: 'The ordination of deacons and priests called to serve the Church and the Diocese.',
     organizer: 'Diocesan Secretariat',
-    image: '/images/hero5.png',
     registrationRequired: false,
   },
   itineraryEvent('evt-new-year-thanksgiving-2026', 'New Year Thanksgiving', '2026-01-01', 'Cathedral of St Paul, Gbongan'),

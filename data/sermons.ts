@@ -1,5 +1,7 @@
 import { Sermon } from '@/types';
 
+// The referenced audio files were never in the repository, so no audioUrl is set.
+// UNVERIFIED: confirm these entries with the diocesan office.
 export const sermons: Sermon[] = [
   {
     id: 'srm-001',
@@ -18,7 +20,6 @@ export const sermons: Sermon[] = [
     date: '2026-08-02',
     scripture: 'Lamentations 3:22-23',
     description: 'Reflecting on God\'s unfailing mercy in every season of life.',
-    audioUrl: '/audio/faithfulness-of-god.mp3',
   },
   {
     id: 'srm-003',
@@ -27,6 +28,5 @@ export const sermons: Sermon[] = [
     date: '2026-07-26',
     scripture: 'Romans 12:1-2',
     description: 'What it means to offer our whole lives in worship to God.',
-    audioUrl: '/audio/living-sacrifice.mp3',
   },
 ];

@@ -1,5 +1,6 @@
 import { ClergyMember } from '@/types';
 
+// UNVERIFIED SAMPLE RECORDS: confirm every entry with the diocesan office before launch.
 export const clergy: ClergyMember[] = [
   {
     id: 'clg-001',
@@ -7,7 +8,6 @@ export const clergy: ClergyMember[] = [
     title: 'Archdeacon',
     parish: 'St. Peter\'s Parish',
     archdeaconry: 'Gbongan Archdeaconry', // TODO: confirm real archdeacon-to-archdeaconry mapping with the diocesan office
-    photo: '/images/bishop.png',
     email: 'samuel.adeyemi@okeosundiocese.org',
   },
   {

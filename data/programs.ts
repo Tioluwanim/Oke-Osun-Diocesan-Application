@@ -39,7 +39,6 @@ export const programs: Program[] = [
       { time: 'Day 2', activity: 'Bible teaching, fellowship, and youth activities' },
       { time: 'Day 3', activity: 'Closing worship and departure' },
     ],
-    image: '/images/hero2.png',
   },
   {
     id: 'prog-002',
@@ -59,7 +58,6 @@ export const programs: Program[] = [
       { time: 'Day 2', activity: 'Teaching, fellowship, and women organisation sessions' },
       { time: 'Day 3', activity: 'Closing service and departure' },
     ],
-    image: '/images/hero4.png',
   },
   {
     id: 'prog-ladies-girls-camp-2026',
@@ -79,7 +77,6 @@ export const programs: Program[] = [
       { time: 'Day 2', activity: 'Teaching, fellowship, and guild activities' },
       { time: 'Day 3', activity: 'Closing service and departure' },
     ],
-    image: '/images/hero3.png',
   },
   {
     id: 'prog-efac-convention-2026',

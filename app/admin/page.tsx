@@ -1,41 +1,43 @@
-import type { Metadata } from 'next';
+'use client';
+
 import Link from 'next/link';
+import { useRole } from '@/components/admin/AdminShell';
+import { AdminTitle, StatusTag } from '@/components/admin/ui';
+import { useCms } from '@/lib/cms/store';
+import { longDate } from '@/lib/format';
 
-export const metadata: Metadata = { title: 'Admin' };
+export default function AdminHome() {
+  const role = useRole();
+  const { media, requests, slots } = useCms();
+  const pending = requests.filter((r) => r.status === 'pending').length;
+  const figures = [
+    [pending, 'waiting for approval', '/admin/approvals'],
+    [media.length, 'photos in the library', '/admin/media'],
+    [Object.keys(slots).length, 'website images replaced', '/admin/appearance'],
+  ] as const;
 
-const SECTIONS = [
-  { name: 'Events', href: '/admin/events', blurb: 'Create and manage diocesan events.' },
-  { name: 'Registrations', href: '/admin/registrations', blurb: 'Review program registrations and hostel assignments.' },
-  { name: 'News', href: '#', blurb: 'Publish diocesan news and announcements.' },
-  { name: 'Sermons', href: '#', blurb: 'Upload and manage sermon audio/video.' },
-  { name: 'Programs', href: '#', blurb: 'Manage retreats, camps, and conferences.' },
-  { name: 'Clergy Approvals', href: '#', blurb: 'Approve clergy directory submissions.' },
-  { name: 'Diocese Links', href: '#', blurb: 'Manage the diocese directory.' },
-];
-
-/**
- * NOTE: This is a UI scaffold only. `is_admin` must be verified server-side by the
- * FastAPI backend on every admin request/mutation — this page does not (and must not)
- * enforce authorization on its own, since client-side hiding is not real security.
- */
-export default function AdminHomePage() {
   return (
-    <section className="section bg-cream">
-      <div className="container-diocese">
-        <h1>Admin Panel</h1>
-        <p className="mt-2 max-w-xl text-ink-muted">
-          Manage diocesan content. Access here is a placeholder — the production build must
-          enforce <code>is_admin</code> on the server for every request below.
-        </p>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {SECTIONS.map((s) => (
-            <Link key={s.name} href={s.href} className="card flex flex-col gap-2 p-6">
-              <h3 className="text-lg">{s.name}</h3>
-              <p className="text-base text-ink-muted">{s.blurb}</p>
-            </Link>
-          ))}
-        </div>
+    <>
+      <AdminTitle title={role === 'bishop' ? 'Welcome, Bishop' : 'Media Team desk'}>
+        {role === 'bishop' ? 'Review proposed changes and manage the diocesan website.' : 'Upload photos, write captions and propose new website images. The Bishop approves them.'}
+      </AdminTitle>
+      <div className="panel grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        {figures.map(([n, label, href]) => (
+          <Link key={href} href={href} className="p-6 hover:bg-paper"><span className="block font-display text-5xl text-crimson">{n}</span>{label}</Link>
+        ))}
       </div>
-    </section>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <Link href="/admin/media" className="btn btn-crimson">Upload a photo</Link>
+        <Link href="/admin/appearance" className="btn btn-line">Replace a website image</Link>
+      </div>
+      <h2 className="mt-12 text-2xl">Recent changes</h2>
+      {requests.length === 0 ? <p className="mt-3 text-muted">Nothing has been changed yet.</p> : (
+        <ul className="rows mt-4">
+          {requests.slice(0, 8).map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span>{r.summary}<span className="block text-sm text-muted">{longDate(r.submittedAt)}</span></span><StatusTag status={r.status} /></li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
