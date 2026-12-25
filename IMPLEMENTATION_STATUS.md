@@ -3,6 +3,7 @@
 ## Completed
 - Design system from the crest (`app/globals.css`), self-hosted Newsreader and Mulish.
 - Public routes moved to `app/(site)` (URLs unchanged) and all redesigned.
+- Second pass: five-tile photo mosaic with viewer, scroll depth, pointer lamp, scroll-lit quote, quick-action bar, event and archdeaconry search.
 - GSAP hero and image reveals, Motion navigation/gallery/approvals, Lenis on pointer devices; reduced motion respected.
 - Admin demo at `/admin`: Media Library, Website Appearance, Approval Center, content drafts, administrators, two roles.
 - Checked: `tsc`, `lint`, `build`; 18 routes at 1440px and 375px with no console errors or horizontal scroll;

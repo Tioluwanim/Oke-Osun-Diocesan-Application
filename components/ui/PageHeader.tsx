@@ -27,8 +27,8 @@ export default function PageHeader({ title, intro, crumbs = [], slot, children }
               ))}
             </ol>
           </nav>
-          <h1 className="mt-6 max-w-[18ch] break-words [font-size:clamp(2.5rem,5vw,4.5rem)]">{title}</h1>
-          {intro && <p className="mt-5 max-w-xl text-lg text-white/80">{intro}</p>}
+          <h1 className="rise mt-6 max-w-[18ch] break-words [font-size:clamp(2.5rem,5vw,4.5rem)]">{title}</h1>
+          {intro && <p className="rise rise-late mt-5 max-w-xl text-lg text-white/80">{intro}</p>}
           {children}
         </div>
         {slot && (

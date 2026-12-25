@@ -64,6 +64,20 @@
   .panel { background: #fff; border: 1px solid var(--color-line); border-radius: 6px; }
   .rows > * { border-top: 1px solid var(--color-line); }
   .rows > *:last-child { border-bottom: 1px solid var(--color-line); }
+  /* Gold rule that draws in under a link on a dark ground. */
+  .sweep { background: linear-gradient(var(--color-gold), var(--color-gold)) left bottom / 0 3px no-repeat; transition: background-size .45s var(--ease-out-soft), padding .45s var(--ease-out-soft), color .2s; }
+  .sweep:hover, .sweep:focus-visible { background-size: 100% 3px; padding-left: .6rem; color: var(--color-gold); }
+  .row-link { transition: background-color .25s, padding .35s var(--ease-out-soft); }
+  .row-link:hover, .row-link:focus-visible { background: #fff; padding-inline: 1rem; box-shadow: inset 4px 0 0 var(--color-crimson); }
+
+  .rise { animation: rise .8s var(--ease-out-soft) both; }
+  .rise-late { animation-delay: .12s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
+
+  /* Hovering one mosaic tile quietens the others. */
+  @media (hover: hover) { .mosaic:has(button:hover) button:not(:hover) { filter: brightness(.55) saturate(.6); } }
+  .mosaic button { transition: filter .4s; }
+
   .zoom img { transition: transform .9s var(--ease-out-soft); }
   .zoom:hover img, a:focus-visible .zoom img { transform: scale(1.04); }
 }

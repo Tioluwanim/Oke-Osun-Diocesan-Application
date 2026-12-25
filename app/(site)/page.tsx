@@ -1,5 +1,8 @@
 import Link from 'next/link';
 import Hero from '@/components/home/Hero';
+import Mosaic from '@/components/home/Mosaic';
+import QuickBar from '@/components/home/QuickBar';
+import ScrollWords from '@/components/media/ScrollWords';
 import Reveal from '@/components/media/Reveal';
 import SiteImage from '@/components/media/SiteImage';
 import EventRows from '@/components/ui/EventRows';
@@ -17,6 +20,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero />
+      <QuickBar />
 
       <section className="section">
         <Reveal className="wrap grid gap-12 lg:grid-cols-[5fr_7fr] lg:items-center">
@@ -25,10 +29,7 @@ export default async function HomePage() {
           </div>
           <div>
             <h2>A welcome from the Bishop</h2>
-            <blockquote className="mt-8 max-w-2xl font-display text-2xl leading-snug sm:text-3xl">
-              “Dear Brothers and Sisters in Christ, it is my joy to welcome you to the official
-              website of the Diocese of Oke-Osun.”
-            </blockquote>
+            <ScrollWords className="mt-8 max-w-2xl font-display text-2xl leading-snug sm:text-3xl" text="“Dear Brothers and Sisters in Christ, it is my joy to welcome you to the official website of the Diocese of Oke-Osun.”" />
             <p className="lead mt-6">
               Our Diocese remains committed to the proclamation of the saving Gospel of Jesus Christ,
               the teaching of God&apos;s Holy Word, the celebration of the Sacraments, and the
@@ -56,20 +57,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap">
-          <h2 className="max-w-[16ch]">Life across the Diocese</h2>
-          <Reveal className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-12 md:grid-rows-[18rem_16rem]">
-            <div data-reveal className="zoom relative col-span-2 aspect-[3/2] overflow-hidden md:col-span-8 md:aspect-auto"><SiteImage slot="home.mosaic.wide" className="object-[center_75%]" sizes="(max-width: 768px) 90vw, 850px" /></div>
-            <div data-reveal className="zoom relative aspect-[3/4] overflow-hidden md:col-span-4 md:row-span-2 md:aspect-auto"><SiteImage slot="home.mosaic.tall" sizes="(max-width: 768px) 45vw, 420px" /></div>
-            <div data-reveal className="zoom relative aspect-[3/4] overflow-hidden md:col-span-5 md:aspect-auto"><SiteImage slot="home.mosaic.small" sizes="(max-width: 768px) 45vw, 520px" /></div>
-            <div className="col-span-2 flex flex-col justify-between gap-6 bg-turquoise p-7 md:col-span-3">
-              <p className="font-display text-2xl leading-tight">Worship, fellowship and service, in pictures.</p>
-              <Link href="/gallery" className="btn btn-line self-start">Open the gallery</Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      <Mosaic />
 
       <section className="section on-dark bg-crimson-deep text-white">
         <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.4fr]">
@@ -80,7 +68,7 @@ export default async function HomePage() {
           <ul className="grid grid-cols-2 gap-x-6 sm:grid-cols-3">
             {archdeaconries.map((a) => (
               <li key={a.id} className="border-b border-white/20">
-                <Link href={`/archdeaconries/${a.slug}`} className="block py-4 font-display text-2xl hover:text-gold">
+                <Link href={`/archdeaconries/${a.slug}`} className="sweep block py-4 font-display text-2xl">
                   {a.name.replace(' Archdeaconry', '')}
                 </Link>
               </li>

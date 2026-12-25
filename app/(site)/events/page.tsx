@@ -2,28 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import EmptyState from '@/components/ui/EmptyState';
-import EventRows from '@/components/ui/EventRows';
+import EventsBrowser from '@/components/ui/EventsBrowser';
 import { getEvents, getPrograms } from '@/lib/api';
-import { longDate, monthYear, today } from '@/lib/format';
-import type { Event } from '@/types';
+import { longDate, today } from '@/lib/format';
 
 export const metadata: Metadata = { title: 'Events and programmes' };
 export const revalidate = 3600;
-
-function ByMonth({ events }: { events: Event[] }) {
-  const months = new Map<string, Event[]>();
-  events.forEach((e) => months.set(monthYear(e.date), [...(months.get(monthYear(e.date)) ?? []), e]));
-  return (
-    <>
-      {[...months].map(([month, list]) => (
-        <div key={month} className="mt-12 grid gap-4 lg:grid-cols-[1fr_3fr]">
-          <h3 className="self-start lg:sticky lg:top-28">{month}</h3>
-          <EventRows events={list} />
-        </div>
-      ))}
-    </>
-  );
-}
 
 export default async function EventsPage() {
   const [events, programs] = await Promise.all([getEvents(), getPrograms()]);
@@ -51,18 +35,7 @@ export default async function EventsPage() {
         </div>
       </section>
 
-      <section className="section">
-        <div className="wrap">
-          <h2>Upcoming events</h2>
-          {upcoming.length ? <ByMonth events={upcoming} /> : <div className="mt-8"><EmptyState title="The next calendar is not published yet" message="Past events from the current itinerary are listed below." /></div>}
-          {past.length > 0 && (
-            <details className="mt-14 border-t-2 border-night pt-6" open={!upcoming.length}>
-              <summary className="cursor-pointer font-display text-3xl">Past events ({past.length})</summary>
-              <ByMonth events={past} />
-            </details>
-          )}
-        </div>
-      </section>
+      <EventsBrowser upcoming={upcoming} past={past} />
     </>
   );
 }

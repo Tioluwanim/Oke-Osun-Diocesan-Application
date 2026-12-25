@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useScroll, useSpring } from 'motion/react';
 import { NAV } from './nav';
 
 export default function Header() {
@@ -14,7 +14,15 @@ export default function Header() {
   const header = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => { setOpen(null); setDrawer(false); }, [pathname]);
+  const [hidden, setHidden] = useState(false);
+  const { scrollY, scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30 });
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const down = y > (scrollY.getPrevious() ?? 0);
+    setHidden(down && y > 500 && !open && !header.current?.contains(document.activeElement));
+  });
+
+  useEffect(() => { setOpen(null); setDrawer(false); setHidden(false); }, [pathname]);
 
   useEffect(() => {
     const close = (e: Event) => {
@@ -39,8 +47,8 @@ export default function Header() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <header ref={header} className="sticky top-0 z-50 border-b border-line bg-white">
-        <div className="h-1 bg-crimson" />
+      <header ref={header} onFocus={() => setHidden(false)} className={`sticky top-0 z-50 border-b border-line bg-white transition-transform duration-300 ${hidden ? '-translate-y-full' : ''}`}>
+        <div className="h-1 bg-crimson"><motion.div className="h-full origin-left bg-gold" style={{ scaleX: progress }} /></div>
         <div className="wrap flex h-[4.75rem] items-center justify-between gap-6">
           <Link href="/" className="flex items-center gap-3">
             <Image src="/images/crest.png" alt="" width={48} height={56} priority className="h-14 w-auto" />
@@ -85,13 +93,13 @@ export default function Header() {
               <div className="wrap grid grid-cols-[1fr_2fr] gap-10 py-10">
                 <p className="font-display text-4xl">{group.label}</p>
                 <ul className="grid grid-cols-3 gap-x-8">
-                  {group.items.map((i) => (
-                    <li key={i.href} className="border-t border-white/15">
+                  {group.items.map((i, n) => (
+                    <motion.li key={i.href} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 + n * 0.035 }} className="border-t border-white/15">
                       <Link href={i.href} onClick={() => setOpen(null)} aria-current={current(i.href)} className="block py-4 hover:text-turquoise aria-[current=page]:text-gold">
                         <span className="font-bold">{i.label}</span>
                         {i.note && <span className="block text-sm text-white/60">{i.note}</span>}
                       </Link>
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
               </div>
@@ -110,10 +118,11 @@ export default function Header() {
             aria-label="Mobile"
             className="wrap grid gap-8 pb-12 pt-4 sm:grid-cols-2"
             initial={false}
-            animate={{ opacity: drawer ? 1 : 0, y: drawer ? 0 : 16 }}
+            animate={drawer ? 'open' : 'closed'}
+            variants={{ open: { transition: { staggerChildren: 0.07 } }, closed: {} }}
           >
             {NAV.map((g) => (
-              <div key={g.label}>
+              <motion.div key={g.label} variants={{ open: { opacity: 1, y: 0 }, closed: { opacity: 0, y: 24 } }}>
                 <p className="mb-1 font-display text-3xl text-turquoise">{g.label}</p>
                 <ul>
                   {g.items.map((i) => (
@@ -122,7 +131,7 @@ export default function Header() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             ))}
             <div className="flex gap-3 sm:col-span-2">
               <Link href="/support" onClick={() => setDrawer(false)} className="btn btn-gold flex-1">Give</Link>
