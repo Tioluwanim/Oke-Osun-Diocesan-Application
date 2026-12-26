@@ -1,15 +1,16 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import { getGroups } from '@/lib/api';
 
-export const metadata: Metadata = { title: "Women's Organization" };
+export const metadata: Metadata = pageMetadata('/groups/womens-organization');
 
 export default async function WomensOrganizationPage() {
   const children = (await getGroups()).filter((g) => g.parentSlug === 'womens-organization');
   return (
     <>
-      <PageHeader title="Women's Organization" intro="Ministries serving women across the Diocese." slot="ministries.header" crumbs={[{ label: 'Groups', href: '/groups' }, { label: "Women's Organization" }]} />
+      <PageHeader path="/groups/womens-organization" title="Women's Organization" intro="Ministries serving women across the Diocese." slot="ministries.header" crumbs={[{ label: 'Groups', href: '/groups' }, { label: "Women's Organization" }]} />
       <section className="section">
         <ul className="wrap rows">
           {children.map((g) => (

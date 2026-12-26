@@ -1,15 +1,16 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/ui/PageHeader';
 import MailForm from '@/components/forms/MailForm';
 
-export const metadata: Metadata = { title: 'Prayer' };
+export const metadata: Metadata = pageMetadata('/prayer');
 
 const CATEGORIES = ['Personal prayer', 'Family', 'Health', 'Thanksgiving', 'Guidance', 'Church', 'Other'] as const;
 
 export default function PrayerPage() {
   return (
     <>
-      <PageHeader title="We are here to pray with you" intro="Whatever you are going through, you do not have to face it alone." crumbs={[{ label: 'Prayer' }]} />
+      <PageHeader path="/prayer" title="We are here to pray with you" intro="Whatever you are going through, you do not have to face it alone." crumbs={[{ label: 'Prayer' }]} />
       <section className="section">
         <div className="wrap grid gap-14 lg:grid-cols-2">
           <div>

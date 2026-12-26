@@ -1,8 +1,9 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/ui/PageHeader';
 import Notice from '@/components/ui/Notice';
 
-export const metadata: Metadata = { title: 'Institutions' };
+export const metadata: Metadata = pageMetadata('/institutions');
 
 const INSTITUTIONS = [
   { name: 'Diocesan Nursery & Primary School', type: 'Education' },
@@ -13,7 +14,7 @@ const INSTITUTIONS = [
 export default function InstitutionsPage() {
   return (
     <>
-      <PageHeader title="Institutions" intro="Schools, health and other diocesan institutions." crumbs={[{ label: 'Institutions' }]} />
+      <PageHeader path="/institutions" title="Institutions" intro="Schools, health and other diocesan institutions." crumbs={[{ label: 'Institutions' }]} />
       <section className="section">
         <div className="wrap">
           <ul className="rows">

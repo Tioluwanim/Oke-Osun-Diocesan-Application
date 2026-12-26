@@ -1,3 +1,5 @@
+import { pageMetadata } from '@/lib/seo';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Hero from '@/components/home/Hero';
 import Mosaic from '@/components/home/Mosaic';
@@ -8,6 +10,8 @@ import SiteImage from '@/components/media/SiteImage';
 import EventRows from '@/components/ui/EventRows';
 import { getArchdeaconries, getEvents, getNews, getSermons } from '@/lib/api';
 import { longDate, today } from '@/lib/format';
+
+export const metadata: Metadata = pageMetadata('/');
 
 export const revalidate = 3600;
 

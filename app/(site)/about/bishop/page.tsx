@@ -1,8 +1,11 @@
+import JsonLd from '@/components/seo/JsonLd';
+import { BISHOP_ID, ORG_ID, absolute } from '@/lib/seo';
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/ui/PageHeader';
 import SiteImage from '@/components/media/SiteImage';
 
-export const metadata: Metadata = { title: 'The Bishop and his wife', description: 'Meet the Bishop of the Diocese of Oke-Osun.' };
+export const metadata: Metadata = pageMetadata('/about/bishop');
 
 const PRIORITIES = [
   ['Church growth', 'Expansion of parishes and mission stations.'],
@@ -14,7 +17,11 @@ const PRIORITIES = [
 export default function BishopPage() {
   return (
     <>
-      <PageHeader title="The Bishop" intro="The Rt. Rev. Oluwagbemiro Ayodele Fabuluje, Diocesan Bishop of Oke-Osun." slot="bishop.header" crumbs={[{ label: 'About', href: '/about' }, { label: 'Bishop' }]} />
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'Person', '@id': BISHOP_ID, name: 'Oluwagbemiro Ayodele Fabuluje', honorificPrefix: 'The Rt. Rev.',
+        jobTitle: 'Diocesan Bishop of Oke-Osun', url: absolute('/about/bishop'), image: absolute('/images/bishop.png'), worksFor: { '@id': ORG_ID },
+      }} />
+      <PageHeader path="/about/bishop" title="The Bishop" intro="The Rt. Rev. Oluwagbemiro Ayodele Fabuluje, Diocesan Bishop of Oke-Osun." slot="bishop.header" crumbs={[{ label: 'About', href: '/about' }, { label: 'Bishop' }]} />
 
       <section className="section">
         <div className="wrap grid gap-12 lg:grid-cols-[2fr_3fr] lg:items-center">

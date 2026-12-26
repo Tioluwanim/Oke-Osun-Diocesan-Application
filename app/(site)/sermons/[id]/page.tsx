@@ -1,3 +1,5 @@
+import JsonLd from '@/components/seo/JsonLd';
+import { CONFIRMED, ORG_ID, buildMetadata, snippet } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -10,12 +12,17 @@ import { getSermon, getSermons } from '@/lib/api';
 import { parseYouTube, watchUrl } from '@/lib/live/youtube';
 import { longDate } from '@/lib/format';
 
+/** Unknown ids are a real 404, not a streamed page with status 200. */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return (await getSermons()).map((s) => ({ id: s.id }));
 }
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  return { title: (await getSermon(params.id))?.title ?? 'Sermon' };
+  const s = await getSermon(params.id);
+  if (!s) return {};
+  return buildMetadata({ title: `${s.title} (${s.scripture})`, description: snippet(`${s.description} Preached by ${s.preacher} on ${longDate(s.date)}.`), path: `/sermons/${s.id}`, image: s.image, noindex: !CONFIRMED.sermons });
 }
 
 export default async function SermonPage({ params }: { params: { id: string } }) {
@@ -28,7 +35,13 @@ export default async function SermonPage({ params }: { params: { id: string } })
 
   return (
     <>
-      <PageHeader title={s.title} intro={`${s.scripture}. ${s.preacher}.`} crumbs={[{ label: 'Sermons', href: '/sermons' }, { label: s.title }]} />
+      <PageHeader path={`/sermons/${s.id}`} title={s.title} intro={`${s.scripture}. ${s.preacher}.`} crumbs={[{ label: 'Sermons', href: '/sermons' }, { label: s.title }]} />
+      {CONFIRMED.sermons && video && 'id' in video && (
+        <JsonLd data={{
+          '@context': 'https://schema.org', '@type': 'VideoObject', name: s.title, description: s.description, uploadDate: s.date,
+          thumbnailUrl: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`, embedUrl: `https://www.youtube.com/embed/${video.id}`, publisher: { '@id': ORG_ID },
+        }} />
+      )}
       <section className="section">
         <div className="wrap grid gap-12 lg:grid-cols-[2fr_1fr]">
           <div className="min-w-0 space-y-6">

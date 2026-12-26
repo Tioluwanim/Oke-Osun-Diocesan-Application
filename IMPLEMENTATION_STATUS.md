@@ -19,6 +19,9 @@
 - Earlier passes checked: `tsc`, `lint`, `build`; 18 routes at 1440px and 375px with no console errors or horizontal scroll;
   upload, approval and image replacement flow.
 
+- SEO: per-page metadata, canonicals, robots, sitemap, structured data, social image, real 404s. Unverified
+  news, sermons and clergy are kept out of search. See `SEO_SETUP.md`.
+
 ## Switching on giving and live (server environment, see `.env.example`)
 - `PAYSTACK_SECRET_KEY` (server only) and `SITE_URL`. Test with an `sk_test_` key first.
 - `YOUTUBE_API_KEY` and `YOUTUBE_CHANNEL_ID` for live detection and previous broadcasts;

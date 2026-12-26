@@ -1,14 +1,15 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/ui/PageHeader';
 import MailForm from '@/components/forms/MailForm';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Contact Us' };
+export const metadata: Metadata = pageMetadata('/contact');
 
 export default function ContactPage() {
   return (
     <>
-      <PageHeader title="Contact us" intro="We would love to hear from you." crumbs={[{ label: 'Contact' }]} />
+      <PageHeader path="/contact" title="Contact us" intro="We would love to hear from you." crumbs={[{ label: 'Contact' }]} />
       <section className="section">
         <div className="wrap grid gap-14 lg:grid-cols-2">
           <div>

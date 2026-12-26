@@ -1,10 +1,11 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import Reveal from '@/components/media/Reveal';
 import SiteImage from '@/components/media/SiteImage';
 
-export const metadata: Metadata = { title: 'About Us', description: 'Learn about the history, vision and mission of the Diocese of Oke-Osun.' };
+export const metadata: Metadata = pageMetadata('/about');
 
 const MISSION = [
   'To be actively engaged in holistic mission through pragmatic evangelism and discipleship.',
@@ -25,7 +26,7 @@ const VALUES = [
 export default function AboutPage() {
   return (
     <>
-      <PageHeader title="About the Diocese" intro="Serving Christ, serving humanity, transforming communities." slot="about.header" crumbs={[{ label: 'About' }]} />
+      <PageHeader path="/about" title="About the Diocese" intro="Serving Christ, serving humanity, transforming communities." slot="about.header" crumbs={[{ label: 'About' }]} />
 
       <section className="section">
         <div className="wrap grid gap-10 lg:grid-cols-[2fr_3fr]">

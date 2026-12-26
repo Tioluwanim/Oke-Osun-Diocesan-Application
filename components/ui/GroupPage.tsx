@@ -12,7 +12,7 @@ export default async function GroupPage({ slug }: { slug: string }) {
 
   return (
     <>
-      <PageHeader title={group.name} crumbs={[{ label: 'Groups', href: '/groups' }, ...(parent ? [{ label: parent.name, href: href(parent) }] : []), { label: group.name }]} />
+      <PageHeader path={href(group)} title={group.name} crumbs={[{ label: 'Groups', href: '/groups' }, ...(parent ? [{ label: parent.name, href: href(parent) }] : []), { label: group.name }]} />
       <section className="section">
         <div className="wrap grid gap-14 lg:grid-cols-[3fr_2fr]">
           <div>

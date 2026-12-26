@@ -1,3 +1,5 @@
+import JsonLd from '@/components/seo/JsonLd';
+import { absolute, buildMetadata, snippet } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -9,12 +11,18 @@ import { longDate, today } from '@/lib/format';
 
 export const revalidate = 3600;
 
+/** Unknown ids are a real 404, not a streamed page with status 200. */
+export const dynamicParams = false;
+
+/** Old slug addresses still resolve; the canonical address is the id. */
 export async function generateStaticParams() {
-  return (await getEvents()).map((e) => ({ id: e.id }));
+  return (await getEvents()).flatMap((e) => Array.from(new Set([e.id, e.slug])).map((id) => ({ id })));
 }
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  return { title: (await getEvent(params.id))?.title ?? 'Event' };
+  const e = await getEvent(params.id);
+  if (!e) return {};
+  return buildMetadata({ title: `${e.title}, ${longDate(e.date)}`, description: snippet(`${e.title} on ${longDate(e.date)} at ${e.location}. ${e.description}`), path: `/events/${e.id}`, image: e.image });
 }
 
 export default async function EventPage({ params }: { params: { id: string } }) {
@@ -24,7 +32,14 @@ export default async function EventPage({ params }: { params: { id: string } }) 
 
   return (
     <>
-      <PageHeader title={e.title} intro={longDate(e.date)} crumbs={[{ label: 'Events', href: '/events' }, { label: e.title }]} />
+      <PageHeader path={`/events/${e.id}`} title={e.title} intro={longDate(e.date)} crumbs={[{ label: 'Events', href: '/events' }, { label: e.title }]} />
+      <JsonLd data={{
+        '@context': 'https://schema.org', '@type': 'Event', name: e.title, startDate: e.date, description: e.description, url: absolute(`/events/${e.id}`),
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        location: { '@type': 'Place', name: e.location, address: e.location },
+        organizer: { '@type': 'Organization', name: e.organizer, url: absolute('/') },
+        ...(e.image && { image: absolute(e.image) }),
+      }} />
       <section className="section">
         <div className="wrap grid gap-14 lg:grid-cols-[3fr_2fr]">
           <div>
@@ -37,7 +52,7 @@ export default async function EventPage({ params }: { params: { id: string } }) 
             </dl>
             {!over && e.registrationRequired && e.registrationUrl && <Link href={e.registrationUrl} className="btn btn-crimson mt-10">Register</Link>}
           </div>
-          {e.image && <div className="arch relative aspect-[4/5] w-full max-w-sm"><Image src={e.image} alt="" fill sizes="384px" className="object-cover" /></div>}
+          {e.image && <div className="arch relative aspect-[4/5] w-full max-w-sm"><Image src={e.image} alt={e.title} fill sizes="384px" className="object-cover" /></div>}
         </div>
       </section>
     </>

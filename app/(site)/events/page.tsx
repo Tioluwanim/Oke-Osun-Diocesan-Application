@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
@@ -6,7 +7,7 @@ import EventsBrowser from '@/components/ui/EventsBrowser';
 import { getEvents, getPrograms } from '@/lib/api';
 import { longDate, today } from '@/lib/format';
 
-export const metadata: Metadata = { title: 'Events and programmes' };
+export const metadata: Metadata = pageMetadata('/events');
 export const revalidate = 3600;
 
 export default async function EventsPage() {
@@ -16,7 +17,7 @@ export default async function EventsPage() {
 
   return (
     <>
-      <PageHeader title="Events and programmes" intro="Worship, fellowship, retreats and ministry opportunities across the Diocese." crumbs={[{ label: 'Events' }]} />
+      <PageHeader path="/events" title="Events and programmes" intro="Worship, fellowship, retreats and ministry opportunities across the Diocese." crumbs={[{ label: 'Events' }]} />
 
       <section id="programmes" className="section scroll-mt-20 bg-paper">
         <div className="wrap">

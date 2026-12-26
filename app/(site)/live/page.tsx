@@ -1,3 +1,6 @@
+import JsonLd from '@/components/seo/JsonLd';
+import { ORG_ID, absolute, pageMetadata } from '@/lib/seo';
+import { parseYouTube } from '@/lib/live/youtube';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -7,13 +10,23 @@ import { getBroadcast } from '@/lib/live/server';
 import { getSermons } from '@/lib/api';
 import { longDate } from '@/lib/format';
 
-export const metadata: Metadata = { title: 'Watch live', description: 'Live services and recent recordings from the Diocese of Oke-Osun.' };
+export const metadata: Metadata = pageMetadata('/live');
 export const revalidate = 60;
 
 export default async function LivePage() {
   const [{ broadcast, confirmedLive, recordings }, sermons] = await Promise.all([getBroadcast(), getSermons()]);
+  // Marked as live only while YouTube itself confirms the broadcast.
+  const video = confirmedLive ? parseYouTube(broadcast.url) : null;
   return (
     <>
+      {video?.type === 'video' && broadcast.startsAt && (
+        <JsonLd data={{
+          '@context': 'https://schema.org', '@type': 'VideoObject', name: broadcast.title, description: broadcast.description || broadcast.title,
+          uploadDate: `${broadcast.startsAt}:00+01:00`, thumbnailUrl: `https://i.ytimg.com/vi/${video.id}/hqdefault.jpg`,
+          embedUrl: `https://www.youtube.com/embed/${video.id}`, url: absolute('/live'), publisher: { '@id': ORG_ID },
+          publication: { '@type': 'BroadcastEvent', isLiveBroadcast: true, startDate: `${broadcast.startsAt}:00+01:00` },
+        }} />
+      )}
       <LiveStage published={broadcast} confirmedLive={confirmedLive} />
 
       {recordings.length > 0 && (

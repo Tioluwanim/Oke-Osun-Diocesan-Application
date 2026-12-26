@@ -1,15 +1,16 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import { getGroups } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Groups' };
+export const metadata: Metadata = pageMetadata('/groups');
 
 export default async function GroupsPage() {
   const top = (await getGroups()).filter((g) => !g.parentSlug);
   return (
     <>
-      <PageHeader title="Groups" intro="Fellowships and organisations across the Diocese." crumbs={[{ label: 'Groups' }]} />
+      <PageHeader path="/groups" title="Groups" intro="Fellowships and organisations across the Diocese." crumbs={[{ label: 'Groups' }]} />
       <div className="grid md:grid-cols-2">
         {top.map((g, i) => (
           <Link key={g.slug} href={`/groups/${g.slug}`} className={`flex min-h-[22rem] flex-col justify-end p-8 sm:p-14 ${i % 2 ? 'on-dark bg-crimson text-white' : 'bg-turquoise text-night'}`}>

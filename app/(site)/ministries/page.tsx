@@ -1,8 +1,9 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/ui/PageHeader';
 import MailForm from '@/components/forms/MailForm';
 
-export const metadata: Metadata = { title: 'Ministries' };
+export const metadata: Metadata = pageMetadata('/ministries');
 
 const MINISTRIES = [
   ['Women Ministry', 'Empowering women through prayer, fellowship, discipleship and compassionate service.'],
@@ -18,7 +19,7 @@ const MINISTRIES = [
 export default function MinistriesPage() {
   return (
     <>
-      <PageHeader title="Many gifts, one mission" intro="Opportunities for children, young people and adults to worship, grow, serve and share the love of Christ." slot="ministries.header" crumbs={[{ label: 'Ministries' }]} />
+      <PageHeader path="/ministries" title="Many gifts, one mission" intro="Opportunities for children, young people and adults to worship, grow, serve and share the love of Christ." slot="ministries.header" crumbs={[{ label: 'Ministries' }]} />
       <section className="section">
         <ul className="wrap grid gap-x-16 md:grid-cols-2">
           {MINISTRIES.map(([name, blurb]) => (

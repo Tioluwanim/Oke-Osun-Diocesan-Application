@@ -1,16 +1,17 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/ui/PageHeader';
 import EmptyState from '@/components/ui/EmptyState';
 import Notice from '@/components/ui/Notice';
 import { getClergy } from '@/lib/api';
 
-export const metadata: Metadata = { title: 'Clergy Directory' };
+export const metadata: Metadata = pageMetadata('/clergy');
 
 export default async function ClergyPage() {
   const clergy = await getClergy();
   return (
     <>
-      <PageHeader title="Clergy directory" intro="Clergy serving across the Diocese." crumbs={[{ label: 'Clergy' }]} />
+      <PageHeader path="/clergy" title="Clergy directory" intro="Clergy serving across the Diocese." crumbs={[{ label: 'Clergy' }]} />
       <section className="section">
         <div className="wrap">
           <Notice title="Directory awaiting confirmation">These entries are sample records until the diocesan office verifies them.</Notice>

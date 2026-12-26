@@ -1,3 +1,4 @@
+import { buildMetadata, snippet } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import PageHeader from '@/components/ui/PageHeader';
@@ -8,12 +9,17 @@ import { longDate, today } from '@/lib/format';
 
 export const revalidate = 3600;
 
+/** Unknown ids are a real 404, not a streamed page with status 200. */
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
-  return (await getPrograms()).map((p) => ({ id: p.id }));
+  return (await getPrograms()).flatMap((p) => Array.from(new Set([p.id, p.slug])).map((id) => ({ id })));
 }
 
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
-  return { title: (await getProgram(params.id))?.title ?? 'Programme' };
+  const p = await getProgram(params.id);
+  if (!p) return {};
+  return buildMetadata({ title: `${p.title}: programme and registration`, description: snippet(`${longDate(p.date)}, ${p.location}. ${p.description}`), path: `/programs/${p.id}`, image: p.image });
 }
 
 export default async function ProgramPage({ params }: { params: { id: string } }) {
@@ -23,7 +29,7 @@ export default async function ProgramPage({ params }: { params: { id: string } }
 
   return (
     <>
-      <PageHeader title={p.title} intro={`${longDate(p.date)}, ${p.location}`} crumbs={[{ label: 'Events', href: '/events' }, { label: p.title }]} />
+      <PageHeader path={`/programs/${p.id}`} title={p.title} intro={`${longDate(p.date)}, ${p.location}`} crumbs={[{ label: 'Events', href: '/events' }, { label: p.title }]} />
       <section className="section">
         <div className="wrap grid gap-14 lg:grid-cols-2">
           <div>

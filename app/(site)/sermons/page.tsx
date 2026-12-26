@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
@@ -5,13 +6,13 @@ import EmptyState from '@/components/ui/EmptyState';
 import { getSermons } from '@/lib/api';
 import { longDate } from '@/lib/format';
 
-export const metadata: Metadata = { title: 'Sermons' };
+export const metadata: Metadata = pageMetadata('/sermons');
 
 export default async function SermonsPage() {
   const sermons = await getSermons();
   return (
     <>
-      <PageHeader title="Sermons" intro="Messages from across the Diocese." crumbs={[{ label: 'Sermons' }]} />
+      <PageHeader path="/sermons" title="Sermons" intro="Messages from across the Diocese." crumbs={[{ label: 'Sermons' }]} />
       <section className="section">
         <div className="wrap">
           {sermons.length === 0 ? <EmptyState title="No sermons have been published yet" /> : (

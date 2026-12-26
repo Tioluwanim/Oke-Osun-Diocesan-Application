@@ -1,3 +1,4 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
@@ -5,13 +6,13 @@ import EmptyState from '@/components/ui/EmptyState';
 import { getNews } from '@/lib/api';
 import { longDate } from '@/lib/format';
 
-export const metadata: Metadata = { title: 'News' };
+export const metadata: Metadata = pageMetadata('/news');
 
 export default async function NewsPage() {
   const [lead, ...rest] = await getNews();
   return (
     <>
-      <PageHeader title="News" intro="Announcements and updates from across the Diocese." crumbs={[{ label: 'News' }]} />
+      <PageHeader path="/news" title="News" intro="Announcements and updates from across the Diocese." crumbs={[{ label: 'News' }]} />
       <section className="section">
         <div className="wrap">
           {!lead ? <EmptyState title="No news has been published yet" /> : (

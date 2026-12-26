@@ -43,7 +43,7 @@ export default function GalleryGrid() {
         {shown.map((p, i) => (
           <motion.li layout="position" key={p.src} className="mb-4 break-inside-avoid">
             <button type="button" onClick={() => setIndex(i)} className="zoom block w-full overflow-hidden bg-paper text-left">
-              <Image src={p.src} alt={p.alt} width={p.w} height={p.h} unoptimized={p.src.startsWith('data:')} sizes="(max-width: 640px) 90vw, 420px" className="h-auto w-full" />
+              <Image src={p.src} alt={p.alt} width={p.w} height={p.h} priority={i === 0} unoptimized={p.src.startsWith('data:')} sizes="(max-width: 640px) 90vw, 420px" className="h-auto w-full" />
             </button>
           </motion.li>
         ))}

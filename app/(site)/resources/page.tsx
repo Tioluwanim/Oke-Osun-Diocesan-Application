@@ -1,15 +1,16 @@
+import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import PageHeader from '@/components/ui/PageHeader';
 import { SITE } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Resources' };
+export const metadata: Metadata = pageMetadata('/resources');
 
 const RESOURCES = ['Book of Common Prayer', 'Diocesan Constitution', 'Sunday School Manual'];
 
 export default function ResourcesPage() {
   return (
     <>
-      <PageHeader title="Resources" intro="Documents from the Diocese. Downloads are not yet online, so request a copy from the Secretariat." crumbs={[{ label: 'Resources' }]} />
+      <PageHeader path="/resources" title="Resources" intro="Documents from the Diocese. Downloads are not yet online, so request a copy from the Secretariat." crumbs={[{ label: 'Resources' }]} />
       <section className="section">
         <ul className="wrap rows">
           {RESOURCES.map((r) => (

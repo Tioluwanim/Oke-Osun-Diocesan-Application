@@ -1,3 +1,5 @@
+import JsonLd from '@/components/seo/JsonLd';
+import { ORG_ID, SITE_ID, absolute } from '@/lib/seo';
 import Link from 'next/link';
 import SectionNav from './SectionNav';
 import SiteImage from '@/components/media/SiteImage';
@@ -5,6 +7,8 @@ import type { SlotId } from '@/lib/cms/slots';
 
 interface Props {
   title: string;
+  /** Canonical path: adds WebPage and breadcrumb structured data. */
+  path?: string;
   intro?: string;
   crumbs?: { label: string; href?: string }[];
   /** Managed photograph shown in an arch beside the title. */
@@ -12,9 +16,21 @@ interface Props {
   children?: React.ReactNode;
 }
 
-export default function PageHeader({ title, intro, crumbs = [], slot, children }: Props) {
+export default function PageHeader({ path, title, intro, crumbs = [], slot, children }: Props) {
   return (
     <header className="on-dark relative overflow-hidden bg-night text-white">
+      {path && (
+        <JsonLd data={{
+          '@context': 'https://schema.org', '@type': path === '/contact' ? 'ContactPage' : path === '/about' ? 'AboutPage' : 'WebPage',
+          '@id': `${absolute(path)}#webpage`, url: absolute(path), name: title, inLanguage: 'en',
+          ...(intro && { description: intro }), isPartOf: { '@id': SITE_ID }, about: { '@id': ORG_ID },
+          breadcrumb: {
+            '@type': 'BreadcrumbList',
+            itemListElement: [{ label: 'Home', href: '/' }, ...crumbs.slice(0, -1).filter((c) => c.href), { label: crumbs.at(-1)?.label ?? title, href: path }]
+              .map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.label, item: absolute(c.href!) })),
+          },
+        }} />
+      )}
       <div aria-hidden="true" className="absolute inset-y-0 right-0 w-3/4 bg-[radial-gradient(60%_80%_at_75%_100%,rgba(168,15,32,0.75),transparent_70%)]" />
       {!slot && (
         // Lancet windows drawn in gold line, after the cathedral's.
