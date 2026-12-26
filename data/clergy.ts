@@ -8,7 +8,6 @@ export const clergy: ClergyMember[] = [
     title: 'Archdeacon',
     parish: 'St. Peter\'s Parish',
     archdeaconry: 'Gbongan Archdeaconry', // TODO: confirm real archdeacon-to-archdeaconry mapping with the diocesan office
-    email: 'samuel.adeyemi@okeosundiocese.org',
   },
   {
     id: 'clg-002',
