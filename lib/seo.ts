@@ -2,15 +2,8 @@
 import type { Metadata } from 'next';
 import { SITE } from '@/lib/site';
 
-/**
- * Canonical origin. SITE_URL wins; on Vercel the production domain (custom domain if one is
- * attached) is used automatically; the last value is the project's current production address.
- */
-export const SITE_ORIGIN = (
-  process.env.SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
-  'https://oke-osun-diocesan-application-tawny.vercel.app'
-).replace(/\/$/, '');
+/** Canonical origin: the Diocese's own domain. SITE_URL overrides it. */
+export const SITE_ORIGIN = (process.env.SITE_URL || 'https://www.dioceseofokeosun.org').replace(/\/$/, '');
 
 export const absolute = (path: string) => (path.startsWith('http') ? path : SITE_ORIGIN + (path === '/' ? '' : path));
 

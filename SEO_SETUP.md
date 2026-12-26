@@ -4,28 +4,22 @@ Nothing here has been verified or indexed yet. Good SEO makes the site eligible 
 guarantee any ranking.
 
 ## 1. Production domain
-Current production address: `https://oke-osun-diocesan-application-tawny.vercel.app`.
-
-The canonical address is chosen in `lib/seo.ts`, in this order: `SITE_URL`, then Vercel's production
-domain, then the address above. To use a custom domain (for example `okeosundiocese.org`, **only if the
-Diocese owns it**): add it in Vercel under Project > Settings > Domains, set `SITE_URL` to it, redeploy.
-Decide this before submitting to Google.
-
-**This work is on `web-redesign`.** Vercel currently builds that branch as a preview, and previews are
-blocked from crawling. Merge it into the Vercel production branch before doing the steps below.
+`https://www.dioceseofokeosun.org`, set in `lib/seo.ts`. `SITE_URL` overrides it, so in Vercel either leave
+`SITE_URL` unset or set it to exactly this address (online giving needs it set). In Vercel under
+Settings > Domains, the bare domain and the `vercel.app` address should lead to this one; canonical links
+already tell Google to prefer it. Preview deployments are blocked from crawling.
 
 ## 2. Add the property in Search Console
 1. Open https://search.google.com/search-console and add a property.
 2. Choose one type:
-   - **URL prefix** (works on `vercel.app`): pick the *HTML tag* method, copy only the `content` value
+   - **URL prefix** (`https://www.dioceseofokeosun.org/`): pick the *HTML tag* method, copy only the `content` value
      into `GOOGLE_SITE_VERIFICATION`, redeploy, press Verify. The *HTML file* method also works
      (put Google's file in `public/`).
-   - **Domain** (custom domain only): add the DNS TXT record Google shows.
+   - **Domain** (`dioceseofokeosun.org`, covers all addresses): add the DNS TXT record Google shows.
 
 ## 3. Submit the sitemap
 In **Sitemaps**, enter `sitemap.xml`. Full address:
-`https://oke-osun-diocesan-application-tawny.vercel.app/sitemap.xml`
-(use your custom domain if you set one). `robots.txt` is at `/robots.txt`.
+`https://www.dioceseofokeosun.org/sitemap.xml`. `robots.txt` is at `/robots.txt`.
 
 ## 4. Inspect and request indexing
 Paste a full address into the URL inspection bar, run **Test live URL**, then **Request indexing**.
@@ -36,7 +30,7 @@ https://search.google.com/test/rich-results.
 ## 5. Environment variables
 | Variable | Needed | Purpose |
 |---|---|---|
-| `SITE_URL` | With a custom domain; also required for online giving | Canonical origin |
+| `SITE_URL` | For online giving | Canonical origin |
 | `GOOGLE_SITE_VERIFICATION` | For the HTML tag method | Search Console token |
 
 ## 6. Still to do (outside the code)
