@@ -6,6 +6,8 @@ import EventRows from './EventRows';
 import { monthYear } from '@/lib/format';
 import type { Event } from '@/types';
 
+const PAGE = 8;
+
 function ByMonth({ events }: { events: Event[] }) {
   const months = new Map<string, Event[]>();
   events.forEach((e) => months.set(monthYear(e.date), [...(months.get(monthYear(e.date)) ?? []), e]));
@@ -24,7 +26,7 @@ function ByMonth({ events }: { events: Event[] }) {
 export default function EventsBrowser({ upcoming, past }: { upcoming: Event[]; past: Event[] }) {
   const [query, setQuery] = useState('');
   const [organiser, setOrganiser] = useState('All');
-  const [showPast, setShowPast] = useState(upcoming.length === 0);
+  const [limit, setLimit] = useState(PAGE);
   const filtering = query.trim() !== '' || organiser !== 'All';
   const match = (e: Event) =>
     (organiser === 'All' || e.organizer === organiser) && `${e.title} ${e.location}`.toLowerCase().includes(query.trim().toLowerCase());
@@ -50,14 +52,17 @@ export default function EventsBrowser({ upcoming, past }: { upcoming: Event[]; p
         </div>
         <p aria-live="polite" className="mt-3 text-sm text-muted">{next.length} upcoming, {before.length} past</p>
 
-        {next.length > 0 ? <ByMonth events={next} /> : !filtering && <div className="mt-8"><EmptyState title="The next calendar is not published yet" message="Past events from the current itinerary are listed below." /></div>}
+        {next.length > 0 ? <ByMonth events={next} /> : !filtering && <div className="mt-8"><EmptyState title="The next calendar is not published yet" message="The most recent events are listed below." /></div>}
 
         {before.length > 0 && (
-          <div className="mt-14 border-t-2 border-night pt-6">
-            <button type="button" aria-expanded={showPast || filtering} onClick={() => setShowPast((v) => !v)} className="font-display text-3xl">
-              Past events ({before.length}) <span aria-hidden="true">{showPast || filtering ? '−' : '+'}</span>
-            </button>
-            {(showPast || filtering) && <ByMonth events={before} />}
+          <div className={`mt-14 border-t-2 border-night pt-8 ${limit > PAGE ? 'arrive' : ''}`}>
+            <h2 className="text-3xl">Past events</h2>
+            <ByMonth events={filtering ? before : before.slice(0, limit)} />
+            {!filtering && limit < before.length && (
+              <button type="button" onClick={() => setLimit((n) => n + PAGE * 2)} className="btn btn-line mt-10">
+                Show earlier events ({before.length - limit} more)
+              </button>
+            )}
           </div>
         )}
         {filtering && next.length + before.length === 0 && <div className="mt-8"><EmptyState title="No events match" message="Clear the search or choose All organisers." /></div>}

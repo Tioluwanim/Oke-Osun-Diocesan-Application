@@ -15,7 +15,7 @@ export default function SectionNav() {
       <ul className="wrap flex gap-1 overflow-x-auto">
         {items.map((i) => (
           <li key={i.href} className="shrink-0">
-            <Link href={i.href} aria-current={pathname === i.href ? 'page' : undefined} className="block border-b-[3px] border-transparent px-3 py-4 text-sm font-bold text-white/70 hover:text-white aria-[current=page]:border-gold aria-[current=page]:text-white">
+            <Link href={i.href} aria-current={pathname === i.href ? 'page' : undefined} className={`relative block px-3 py-4 text-sm font-bold text-white/70 transition-colors hover:text-white aria-[current=page]:text-white ${pathname === i.href ? 'tab-mark' : ''}`}>
               {i.label}
             </Link>
           </li>

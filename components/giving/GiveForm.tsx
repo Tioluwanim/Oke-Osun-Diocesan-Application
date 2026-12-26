@@ -148,7 +148,7 @@ export default function GiveForm({ enabled, testMode, initialCategory }: { enabl
             <aside className="on-dark sticky bottom-0 z-10 -mx-5 bg-night p-5 text-white shadow-[0_-10px_30px_-15px_rgba(0,0,0,.5)] sm:mx-0 sm:rounded-md lg:bottom-auto lg:top-28 lg:p-7 lg:shadow-none">
               <div aria-live="polite" className="flex items-baseline justify-between gap-4 lg:block">
                 <p className="text-sm text-white/70">{categoryLabel(category)}, one-time gift</p>
-                <p className="font-display text-3xl text-gold lg:mt-2 lg:text-5xl">{amount ? naira(amount) : <span className="text-xl text-white/70 lg:text-3xl">Choose an amount</span>}</p>
+                <p className="font-display text-3xl text-gold lg:mt-2 lg:text-5xl">{amount ? <span key={amount} className="pop inline-block">{naira(amount)}</span> : <span className="text-xl text-white/70 lg:text-3xl">Choose an amount</span>}</p>
               </div>
               <button type="submit" className="btn btn-gold mt-3 w-full lg:mt-6">Review gift</button>
               <p className="mt-4 hidden text-sm text-white/60 lg:block">One-time only. Nothing is charged again unless you give again.</p>

@@ -88,6 +88,16 @@
   .rise-late { animation-delay: .12s; }
   @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
 
+  /* After an in-site navigation the new page settles in. Never runs on first load. */
+  .page-in { animation: page-in .45s var(--ease-out-soft); }
+  @keyframes page-in { from { opacity: 0; transform: translateY(.75rem); } }
+  /* Newly revealed rows. */
+  .arrive li { animation: page-in .45s var(--ease-out-soft) both; }
+  .pop { animation: pop .35s var(--ease-out-soft); }
+  @keyframes pop { from { transform: scale(.88); opacity: .4; } }
+  .tab-mark::after { content: ''; position: absolute; inset: auto .75rem 0; height: 3px; background: var(--color-gold); animation: tab .4s var(--ease-out-soft); }
+  @keyframes tab { from { transform: scaleX(0); } }
+
   /* Hovering one mosaic tile quietens the others. */
   @media (hover: hover) { .mosaic:has(button:hover) button:not(:hover) { filter: brightness(.55) saturate(.6); } }
   .mosaic button { transition: filter .4s; }

@@ -57,8 +57,8 @@ export default function Header({ searchIndex, isLive }: { searchIndex: SearchEnt
         <div className={`wrap flex items-center justify-between gap-4 transition-[height] duration-300 ${scrolled ? 'h-[4.25rem]' : 'h-20'}`}>
           <Link href="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Image src="/images/crest.png" alt="" width={48} height={56} priority className={`w-auto shrink-0 transition-[height] duration-300 ${scrolled ? 'h-11' : 'h-14'}`} />
-            <span className="font-display text-base leading-tight sm:text-xl sm:leading-none">
-              Diocese of Oke-Osun
+            <span className="font-display text-base leading-tight max-[379px]:text-sm sm:text-xl sm:leading-none">
+              Diocese of <span className="whitespace-nowrap">Oke-Osun</span>
               <span className="mt-1 hidden font-sans text-xs text-muted sm:block">Anglican Communion</span>
             </span>
           </Link>
@@ -121,7 +121,7 @@ export default function Header({ searchIndex, isLive }: { searchIndex: SearchEnt
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <SiteSearch index={searchIndex} />
-            <Link href="/support" className="btn btn-crimson btn-sm max-[379px]:hidden max-sm:!px-3">Give</Link>
+            <Link href="/support" className="btn btn-crimson btn-sm max-sm:!px-3 max-[379px]:!min-h-10 max-[379px]:!px-2.5">Give</Link>
             <button type="button" onClick={() => setDrawer(true)} aria-haspopup="dialog" aria-label="Open menu" className="grid h-10 w-10 place-items-center rounded border border-line min-[1200px]:hidden">
               <svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
             </button>

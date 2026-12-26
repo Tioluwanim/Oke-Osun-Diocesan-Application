@@ -1,3 +1,4 @@
+import Reveal from '@/components/media/Reveal';
 import JsonLd from '@/components/seo/JsonLd';
 import { BISHOP_ID, ORG_ID, absolute } from '@/lib/seo';
 import { pageMetadata } from '@/lib/seo';
@@ -25,7 +26,7 @@ export default function BishopPage() {
 
       <section className="section">
         <div className="wrap grid gap-12 lg:grid-cols-[2fr_3fr] lg:items-center">
-          <div className="arch relative mx-auto aspect-[4/5] w-full max-w-md"><SiteImage slot="bishop.couple" sizes="(max-width: 1024px) 90vw, 450px" /></div>
+          <Reveal><div data-reveal className="arch relative mx-auto aspect-[4/5] w-full max-w-md"><SiteImage slot="bishop.couple" sizes="(max-width: 1024px) 90vw, 450px" /></div></Reveal>
           <div>
             <h2>A message from the Bishop</h2>
             <p className="mt-6 font-display text-2xl leading-snug">Dear Brothers and Sisters in Christ, it is my joy to welcome you to the official website of the Diocese of Oke-Osun.</p>
