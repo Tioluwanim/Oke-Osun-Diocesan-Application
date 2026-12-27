@@ -9,9 +9,6 @@ import { longDate, today } from '@/lib/format';
 
 export const revalidate = 3600;
 
-/** Unknown ids are a real 404, not a streamed page with status 200. */
-export const dynamicParams = false;
-
 export async function generateStaticParams() {
   return (await getPrograms()).flatMap((p) => Array.from(new Set([p.id, p.slug])).map((id) => ({ id })));
 }

@@ -1,4 +1,4 @@
-# Implementation status (25 Dec 2026)
+# Implementation status (27 Dec 2026)
 
 ## Completed
 - Design system from the crest (`app/globals.css`), self-hosted Newsreader and Mulish.
@@ -6,14 +6,14 @@
 - Third pass: standard navbar with dropdowns, search (Ctrl+K), mobile slide-in menu, top contact bar, section tabs, taller hero.
 - Second pass: five-tile photo mosaic with viewer, scroll depth, pointer lamp, scroll-lit quote, quick-action bar, event and archdeaconry search.
 - GSAP hero and image reveals, Motion navigation/gallery/approvals, Lenis on pointer devices; reduced motion respected.
-- Admin demo at `/admin`: Media Library, Website Appearance, Approval Center, content drafts, administrators, two roles.
+- Staff area at `/admin`: sign-in, invites, news, media, appearance, live stream, events and Bishop approval, through FastAPI (`BACKEND_SETUP.md`).
 - Giving (`/support`): eight categories, preset or custom NGN amount, anonymous option, review step, Paystack
   redirect checkout, verified success / pending / failed screens and a printable receipt. One-time gifts only.
   Off until the server is configured.
 - Live (`/live`): player with loading and error states, offline and upcoming states, share, previous broadcasts,
   recent sermons. "Live now" appears only when the YouTube API confirms it.
 - Sermon pages: video and audio players, recording details, share.
-- Live Stream Manager (`/admin/live`) with Bishop approval. It is a browser-only preview and does not publish.
+- Live Stream Manager (`/admin/live`) publishes through the service, with Bishop approval.
 - Giving and live checks: `tsc`, `lint`, `build`; browser run with Paystack **mocked**; no horizontal scroll
   from 320px to 1366px. Not tested: real Paystack calls, real YouTube playback or live detection.
 - Earlier passes checked: `tsc`, `lint`, `build`; 18 routes at 1440px and 375px with no console errors or horizontal scroll;
@@ -38,8 +38,8 @@
 - Paystack webhook with signature check, a donation database, reconciliation and emailed receipts.
   Until then the Paystack dashboard is the only record of gifts.
 - Rate limiting on the payment routes.
-- Authentication and server-side role checks. The admin is a browser-only demo (localStorage).
-- Server-side publishing of broadcasts, media, news, events, sermons and programmes.
+- Sermon editing and event registrations in the staff area.
+- Sermon and programme publishing from the staff area.
 - Shared media storage, form delivery, registration storage, document downloads.
 - Sermon recordings: none are uploaded yet.
 
@@ -51,4 +51,4 @@
 - 2027 calendar, and higher-resolution photos (the current ones are too small for full-width use).
 
 ## Next task
-Add the Paystack webhook and donation records in the backend, then admin authentication.
+Deploy the service, then add the Paystack webhook and donation records.

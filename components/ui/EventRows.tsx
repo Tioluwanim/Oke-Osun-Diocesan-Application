@@ -15,6 +15,7 @@ export default function EventRows({ events }: { events: Event[] }) {
             <span>
               <span className="block font-display text-2xl leading-tight group-hover:text-crimson">{e.title}</span>
               <span className="text-muted">{e.location}</span>
+              {(e.eventStatus === 'cancelled' || e.eventStatus === 'postponed') && <strong className="block text-crimson">{e.eventStatus === 'cancelled' ? 'Cancelled' : 'Postponed'}</strong>}
             </span>
           </Link>
         </li>

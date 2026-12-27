@@ -1,5 +1,5 @@
 import JsonLd from '@/components/seo/JsonLd';
-import { absolute, buildMetadata, snippet } from '@/lib/seo';
+import { buildMetadata, snippet } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -7,12 +7,10 @@ import { notFound } from 'next/navigation';
 import PageHeader from '@/components/ui/PageHeader';
 import Notice from '@/components/ui/Notice';
 import { getEvent, getEvents } from '@/lib/api';
-import { longDate, today } from '@/lib/format';
+import { eventJsonLd, isOver } from '@/lib/events/schema';
+import { longDate } from '@/lib/format';
 
-export const revalidate = 3600;
-
-/** Unknown ids are a real 404, not a streamed page with status 200. */
-export const dynamicParams = false;
+export const revalidate = 60;
 
 /** Old slug addresses still resolve; the canonical address is the id. */
 export async function generateStaticParams() {
@@ -28,29 +26,41 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
 export default async function EventPage({ params }: { params: { id: string } }) {
   const e = await getEvent(params.id);
   if (!e) notFound();
-  const over = e.date < today();
+  const over = isOver(e);
+  const cancelled = e.eventStatus === 'cancelled';
+  const schema = eventJsonLd(e);
+  const when = e.endDate && e.endDate !== e.date ? `${longDate(e.date)} to ${longDate(e.endDate)}` : longDate(e.date);
+  const notice = cancelled ? 'This event has been cancelled.'
+    : e.eventStatus === 'postponed' ? 'This event has been postponed. A new date has not been announced.'
+    : over ? 'This event has already taken place.'
+    : e.eventStatus === 'rescheduled' && e.previousStartDate ? `This event has moved from ${longDate(e.previousStartDate)}.`
+    : e.eventStatus === 'movedOnline' ? 'This event has moved online.' : '';
+  const details = [
+    ['Time', [e.time, e.endTime].filter(Boolean).join(' to ')],
+    ['Venue', [e.location, e.address].filter(Boolean).join(', ')],
+    ['Organiser', e.organizer],
+    ['Ministering', e.performers?.map((p) => p.name).join(', ')],
+    ['Admission', e.admission === 'free' ? 'Free' : e.admission === 'paid' && e.price !== undefined ? `₦${e.price.toLocaleString('en-NG')}` : ''],
+  ].filter(([, v]) => v);
 
   return (
     <>
-      <PageHeader path={`/events/${e.id}`} title={e.title} intro={longDate(e.date)} crumbs={[{ label: 'Events', href: '/events' }, { label: e.title }]} />
-      <JsonLd data={{
-        '@context': 'https://schema.org', '@type': 'Event', name: e.title, startDate: e.date, description: e.description, url: absolute(`/events/${e.id}`),
-        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-        location: { '@type': 'Place', name: e.location, address: e.location },
-        organizer: { '@type': 'Organization', name: e.organizer, url: absolute('/') },
-        ...(e.image && { image: absolute(e.image) }),
-      }} />
+      <PageHeader path={`/events/${e.id}`} title={e.title} intro={when} crumbs={[{ label: 'Events', href: '/events' }, { label: e.title }]} />
+      {schema && <JsonLd data={schema} />}
       <section className="section">
         <div className="wrap grid gap-14 lg:grid-cols-[3fr_2fr]">
           <div>
-            {over && <div className="mb-8"><Notice>This event has already taken place.</Notice></div>}
+            {notice && <div className="mb-8"><Notice>{notice}</Notice></div>}
             <p className="font-display text-2xl leading-relaxed">{e.description}</p>
             <dl className="rows mt-10">
-              {[['Time', e.time], ['Venue', e.location], ['Organiser', e.organizer]].map(([k, v]) => (
+              {details.map(([k, v]) => (
                 <div key={k} className="grid gap-1 py-4 sm:grid-cols-[10rem_1fr]"><dt className="text-muted">{k}</dt><dd className="font-bold">{v}</dd></div>
               ))}
             </dl>
-            {!over && e.registrationRequired && e.registrationUrl && <Link href={e.registrationUrl} className="btn btn-crimson mt-10">Register</Link>}
+            <div className="mt-10 flex flex-wrap gap-3 empty:hidden">
+              {!over && !cancelled && e.registrationUrl && <Link href={e.registrationUrl} className="btn btn-crimson">Register</Link>}
+              {!over && !cancelled && e.onlineUrl && <a href={e.onlineUrl} className="btn btn-line" target="_blank" rel="noopener noreferrer">Join online</a>}
+            </div>
           </div>
           {e.image && <div className="arch relative aspect-[4/5] w-full max-w-sm"><Image src={e.image} alt={e.title} fill sizes="384px" className="object-cover" /></div>}
         </div>

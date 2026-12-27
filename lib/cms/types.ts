@@ -1,43 +1,42 @@
 import type { Broadcast } from '@/lib/live/types';
 
 export type Role = 'bishop' | 'media';
+export type Status = 'pending' | 'approved' | 'rejected';
 
 export interface MediaAsset {
   id: string;
-  src: string; // site path or data URL (demo uploads)
+  url: string;
   alt: string;
   caption: string;
   album: string;
-  uploadedBy: Role;
-  createdAt: string;
   status: Status;
 }
 
-export type Status = 'pending' | 'approved' | 'rejected';
+export interface NewsFields { headline: string; summary: string; body: string; category: string; image: string }
 
 export type ChangePayload =
-  | { kind: 'slot'; slot: string; assetId: string }
-  | { kind: 'media'; assetId: string }
-  | { kind: 'media-edit'; assetId: string; caption: string; alt: string; album: string }
-  | { kind: 'broadcast'; broadcast: Broadcast }
-  | { kind: 'announcement'; title: string; body: string };
+  | { kind: 'media'; url: string; alt: string; caption: string; album: string }
+  | { kind: 'media-edit'; assetId: string; alt: string; caption: string; album: string }
+  | { kind: 'slot'; slot: string; url: string; alt: string }
+  | ({ kind: 'broadcast' } & Broadcast)
+  | ({ kind: 'news' } & NewsFields);
 
 export interface ChangeRequest {
   id: string;
   payload: ChangePayload;
   summary: string;
-  submittedBy: Role;
-  submittedAt: string;
   status: Status;
+  submittedBy: 'admin' | 'media';
+  submittedByName: string;
+  submittedAt: string;
   reviewNote?: string;
+  assetId?: string;
 }
-
-export interface Admin { id: string; name: string; email: string; role: Role }
 
 export interface CmsState {
   media: MediaAsset[];
-  slots: Record<string, string>; // slot id -> approved asset id
-  requests: ChangeRequest[];
-  admins: Admin[];
-  broadcast?: Broadcast; // approved preview for /live
+  slots: Record<string, { url: string; alt: string }>;
+  changes: ChangeRequest[];
+  news: (NewsFields & { id: string; slug: string; date: string })[];
+  broadcast: Broadcast | null;
 }

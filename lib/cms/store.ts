@@ -1,108 +1,69 @@
 'use client';
 
-/**
- * DEMO persistence: everything lives in this browser's localStorage. There is no server,
- * no authentication and nothing is shared between devices. To connect a backend, replace
- * the functions in this file with API calls and enforce roles on the server.
- */
+/** The staff area's view of the content service. Roles are enforced there, not here. */
 import { useSyncExternalStore } from 'react';
 import { SLOTS, type SlotId } from './slots';
-import type { ChangePayload, CmsState, MediaAsset, Role, Status } from './types';
+import type { ChangePayload, CmsState, Status } from './types';
 
-const KEY = 'okeosun-cms-v1';
-const now = () => new Date().toISOString();
-const uid = () => Math.random().toString(36).slice(2, 10);
+let queue: Promise<unknown> = Promise.resolve();
 
-const seedMedia: MediaAsset[] = Array.from(new Map(Object.values(SLOTS).map((s) => [s.src, s.alt]))).map(
-  ([src, alt]) => ({ id: src, src, alt, caption: alt, album: 'Website', uploadedBy: 'bishop', createdAt: '2026-01-01T00:00:00Z', status: 'approved' }),
-);
+/** One request at a time, so two of them never renew the sign-in together. */
+export function api<T = any>(path: string, init?: { method?: string; body?: object | FormData }): Promise<T> {
+  const run = async () => {
+    const form = init?.body instanceof FormData;
+    const res = await fetch(`/api/staff/${path}`, {
+      method: init?.method ?? 'GET',
+      headers: init?.body && !form ? { 'Content-Type': 'application/json' } : undefined,
+      body: form ? (init!.body as FormData) : init?.body && JSON.stringify(init.body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && path !== 'session') window.dispatchEvent(new Event('staff-signed-out'));
+    if (!res.ok) {
+      const d = data.detail;
+      throw new Error(typeof d === 'string' ? d : d?.[0]?.msg?.replace('Value error, ', `${d[0].loc?.at(-1)}: `) ?? 'That did not work. Try again.');
+    }
+    return data as T;
+  };
+  const next = queue.then(run, run);
+  queue = next.catch(() => {});
+  return next;
+}
 
-const SEED: CmsState = { media: seedMedia, slots: {}, requests: [], admins: [] };
-
-let cache: CmsState | null = null;
+const EMPTY: CmsState = { media: [], slots: {}, changes: [], news: [], broadcast: null };
+let state = EMPTY;
 const listeners = new Set<() => void>();
+const subscribe = (l: () => void) => (listeners.add(l), () => { listeners.delete(l); });
 
-function read(): CmsState {
-  if (cache) return cache;
-  try {
-    const raw = localStorage.getItem(KEY);
-    cache = raw ? { ...SEED, ...JSON.parse(raw) } : SEED;
-  } catch {
-    cache = SEED;
-  }
-  return cache!;
-}
+export const useCms = () => useSyncExternalStore(subscribe, () => state, () => EMPTY);
 
-/** Returns false if the browser refused to save (usually storage full). */
-function write(next: CmsState): boolean {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    return false;
-  }
-  cache = next;
+export async function loadCms() {
+  state = await api<CmsState>('cms/state');
   listeners.forEach((l) => l());
-  return true;
 }
 
-function subscribe(l: () => void) {
-  listeners.add(l);
-  const onStorage = (e: StorageEvent) => { if (e.key === KEY) { cache = null; l(); } };
-  window.addEventListener('storage', onStorage);
-  return () => { listeners.delete(l); window.removeEventListener('storage', onStorage); };
+/** The Bishop's changes publish at once; the Media Team's wait for approval. */
+export async function submitChange(payload: ChangePayload, summary: string) {
+  const result = await api<{ status: Status }>('cms/changes', { method: 'POST', body: { payload, summary: summary.slice(0, 200) } });
+  await loadCms();
+  return result.status === 'approved' ? 'Published.' : 'Sent to the Bishop for approval.';
 }
 
-export const useCms = () => useSyncExternalStore(subscribe, read, () => SEED);
-
-function apply(state: CmsState, p: ChangePayload, status: Status): CmsState {
-  const patch = (id: string, change: Partial<MediaAsset>) =>
-    state.media.map((m) => (m.id === id ? { ...m, ...change } : m));
-  if (p.kind === 'media') return { ...state, media: patch(p.assetId, { status }) };
-  if (status !== 'approved') return state;
-  if (p.kind === 'broadcast') return { ...state, broadcast: p.broadcast };
-  if (p.kind === 'slot') return { ...state, slots: { ...state.slots, [p.slot]: p.assetId } };
-  if (p.kind === 'media-edit') return { ...state, media: patch(p.assetId, { caption: p.caption, alt: p.alt, album: p.album }) };
-  return state;
+export async function review(id: string, status: 'approved' | 'rejected', note: string) {
+  await api(`cms/changes/${id}/review`, { method: 'POST', body: { status, note } });
+  await loadCms();
 }
 
-/** The Bishop's changes publish immediately; the Media Team's wait for approval. */
-function propose(state: CmsState, role: Role, payload: ChangePayload, summary: string): CmsState {
-  const status: Status = role === 'bishop' ? 'approved' : 'pending';
-  const request = { id: uid(), payload, summary, submittedBy: role, submittedAt: now(), status };
-  return { ...apply(state, payload, status), requests: [request, ...state.requests] };
+export async function uploadImage(file: Blob): Promise<string> {
+  const form = new FormData();
+  form.append('file', file, 'photo.jpg');
+  form.append('folder', 'uploads');
+  return (await api<{ url: string }>('uploads', { method: 'POST', body: form })).url;
 }
 
-export const submitChange = (role: Role, payload: ChangePayload, summary: string) =>
-  write(propose(read(), role, payload, summary));
+export const slotSource = (s: CmsState, slot: SlotId) => s.slots[slot]?.url ?? SLOTS[slot].src;
 
-export function addMedia(role: Role, input: Pick<MediaAsset, 'src' | 'alt' | 'caption' | 'album'>) {
-  const asset: MediaAsset = { ...input, id: uid(), uploadedBy: role, createdAt: now(), status: 'pending' };
-  const s = read();
-  return write(propose({ ...s, media: [asset, ...s.media] }, role, { kind: 'media', assetId: asset.id }, `New photo: ${asset.caption || asset.alt}`));
-}
-
-export function review(role: Role, id: string, status: 'approved' | 'rejected', note = '') {
-  if (role !== 'bishop') return false;
-  const s = read();
-  const r = s.requests.find((x) => x.id === id);
-  if (!r || r.status !== 'pending') return false;
-  const next = apply(s, r.payload, status);
-  return write({ ...next, requests: next.requests.map((x) => (x.id === id ? { ...x, status, reviewNote: note } : x)) });
-}
-
-export function saveAdmin(role: Role, name: string, email: string, adminRole: Role) {
-  if (role !== 'bishop') return false;
-  const s = read();
-  return write({ ...s, admins: [...s.admins, { id: uid(), name, email, role: adminRole }] });
-}
-
-export function removeAdmin(role: Role, id: string) {
-  if (role !== 'bishop') return false;
-  const s = read();
-  return write({ ...s, admins: s.admins.filter((a) => a.id !== id) });
-}
-
-export function slotSource(state: CmsState, slot: SlotId): string {
-  const asset = state.media.find((m) => m.id === state.slots[slot]);
-  return asset?.src ?? SLOTS[slot].src;
+/** Built-in photographs and approved uploads: everything that may be placed on the site. */
+export function approvedPhotos(s: CmsState) {
+  const builtIn = new Map(Object.values(SLOTS).map((x) => [x.src, { url: x.src, alt: x.alt, caption: x.alt }]));
+  return [...s.media.filter((m) => m.status === 'approved'), ...builtIn.values()];
 }

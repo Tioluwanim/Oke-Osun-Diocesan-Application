@@ -4,6 +4,7 @@
  * 2 quota units a minute.
  */
 import { publishedBroadcast } from '@/data/live';
+import { getPublicContent } from '@/lib/cms/public';
 import { parseYouTube } from './youtube';
 import type { Broadcast, Recording } from './types';
 
@@ -15,7 +16,9 @@ async function youtube(path: string, params: Record<string, string>) {
 }
 
 export async function getBroadcast(): Promise<{ broadcast: Broadcast; confirmedLive: boolean; recordings: Recording[] }> {
-  const broadcast = { ...publishedBroadcast, url: process.env.YOUTUBE_LIVE_URL || publishedBroadcast.url };
+  const published = (await getPublicContent()).broadcast;
+  const broadcast = { ...(published ?? publishedBroadcast) };
+  broadcast.url ||= process.env.YOUTUBE_LIVE_URL || publishedBroadcast.url;
   const source = parseYouTube(broadcast.url);
   const channel = process.env.YOUTUBE_CHANNEL_ID || (source?.type === 'channel' ? source.id : '');
   const none = { broadcast, confirmedLive: false, recordings: [] };

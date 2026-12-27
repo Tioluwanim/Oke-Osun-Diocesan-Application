@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { motion, MotionConfig } from 'motion/react';
 import Lightbox from './Lightbox';
-import { useCms } from '@/lib/cms/store';
+import { useSiteContent } from '@/lib/cms/SiteContent';
 
 interface Photo { src: string; alt: string; album: string; w: number; h: number }
 
@@ -20,14 +20,12 @@ const PHOTOS: Photo[] = [
 ];
 
 export default function GalleryGrid() {
-  const { media } = useCms();
+  const { media } = useSiteContent();
   const [album, setAlbum] = useState('All');
   const [index, setIndex] = useState<number | null>(null);
 
-  // Approved uploads made in this browser's admin preview join the built-in photos.
-  const uploads: Photo[] = media
-    .filter((m) => m.status === 'approved' && m.src.startsWith('data:'))
-    .map((m) => ({ src: m.src, alt: m.alt, album: m.album || 'Uploads', w: 1200, h: 900 }));
+  // Approved uploads join the built-in photos.
+  const uploads: Photo[] = media.map((m) => ({ src: m.url, alt: m.alt, album: m.album || 'Uploads', w: 1200, h: 900 }));
   const all = [...uploads, ...PHOTOS];
   const albums = ['All', ...new Set(all.map((p) => p.album))];
   const shown = album === 'All' ? all : all.filter((p) => p.album === album);
@@ -43,7 +41,7 @@ export default function GalleryGrid() {
         {shown.map((p, i) => (
           <motion.li layout="position" key={p.src} className="mb-4 break-inside-avoid">
             <button type="button" onClick={() => setIndex(i)} className="zoom block w-full overflow-hidden bg-paper text-left">
-              <Image src={p.src} alt={p.alt} width={p.w} height={p.h} priority={i === 0} unoptimized={p.src.startsWith('data:')} sizes="(max-width: 640px) 90vw, 420px" className="h-auto w-full" />
+              <Image src={p.src} alt={p.alt} width={p.w} height={p.h} priority={i === 0} sizes="(max-width: 640px) 90vw, 420px" className="h-auto w-full" />
             </button>
           </motion.li>
         ))}

@@ -8,11 +8,11 @@ import { longDate } from '@/lib/format';
 
 export default function AdminHome() {
   const role = useRole();
-  const { media, requests, slots } = useCms();
+  const { media, changes: requests, slots } = useCms();
   const pending = requests.filter((r) => r.status === 'pending').length;
   const figures = [
     [pending, 'waiting for approval', '/admin/approvals'],
-    [media.length, 'photos in the library', '/admin/media'],
+    [media.length, 'uploaded photos', '/admin/media'],
     [Object.keys(slots).length, 'website images replaced', '/admin/appearance'],
   ] as const;
 

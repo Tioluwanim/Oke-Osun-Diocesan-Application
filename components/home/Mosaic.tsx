@@ -8,7 +8,7 @@ import { useGSAP } from '@gsap/react';
 import SiteImage from '@/components/media/SiteImage';
 import Lightbox from '@/components/media/Lightbox';
 import { SLOTS, type SlotId } from '@/lib/cms/slots';
-import { slotSource, useCms } from '@/lib/cms/store';
+import { useSiteContent } from '@/lib/cms/SiteContent';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -23,11 +23,11 @@ const TILES: { slot: SlotId; caption: string; frame: string; focus: string; from
 
 export default function Mosaic() {
   const ref = useRef<HTMLElement>(null);
-  const state = useCms();
+  const { slots } = useSiteContent();
   const [index, setIndex] = useState<number | null>(null);
   const photos = TILES.map(({ slot }) => ({
-    src: slotSource(state, slot),
-    alt: state.media.find((m) => m.id === state.slots[slot])?.alt ?? SLOTS[slot].alt,
+    src: slots[slot]?.url ?? SLOTS[slot].src,
+    alt: slots[slot]?.alt || SLOTS[slot].alt,
   }));
 
   useGSAP(() => {
@@ -59,7 +59,7 @@ export default function Mosaic() {
               <button type="button" onClick={() => setIndex(i)} aria-label={`View photo: ${photos[i]!.alt}`} className="group zoom absolute inset-0 cursor-zoom-in">
                 <span data-drift className="absolute -inset-y-[6%] inset-x-0 block"><SiteImage slot={t.slot} className={t.focus} sizes={i === 0 ? '(max-width: 768px) 90vw, 870px' : '(max-width: 768px) 90vw, 540px'} /></span>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-4 pt-12 text-left font-display text-lg transition duration-500 md:text-2xl md:[@media(hover:hover)]:translate-y-4 md:[@media(hover:hover)]:opacity-0 group-hover:!translate-y-0 group-hover:!opacity-100 group-focus-visible:!translate-y-0 group-focus-visible:!opacity-100">
-                  {state.media.find((m) => m.id === state.slots[t.slot])?.caption ?? t.caption}
+                  {slots[t.slot]?.alt || t.caption}
                 </span>
               </button>
             </li>

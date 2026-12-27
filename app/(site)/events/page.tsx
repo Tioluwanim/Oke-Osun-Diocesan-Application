@@ -6,14 +6,15 @@ import EmptyState from '@/components/ui/EmptyState';
 import EventsBrowser from '@/components/ui/EventsBrowser';
 import { getEvents, getPrograms } from '@/lib/api';
 import { longDate, today } from '@/lib/format';
+import { isOver } from '@/lib/events/schema';
 
 export const metadata: Metadata = pageMetadata('/events');
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export default async function EventsPage() {
   const [events, programs] = await Promise.all([getEvents(), getPrograms()]);
-  const upcoming = events.filter((e) => e.date >= today()).sort((a, b) => a.date.localeCompare(b.date));
-  const past = events.filter((e) => e.date < today()).sort((a, b) => b.date.localeCompare(a.date));
+  const upcoming = events.filter((e) => !isOver(e)).sort((a, b) => a.date.localeCompare(b.date));
+  const past = events.filter((e) => isOver(e)).sort((a, b) => b.date.localeCompare(a.date));
 
   const open = programs.filter((p) => p.registrationDeadline >= today());
   const closed = programs.filter((p) => p.registrationDeadline < today());

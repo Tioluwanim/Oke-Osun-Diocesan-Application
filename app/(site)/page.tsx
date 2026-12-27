@@ -9,16 +9,17 @@ import Reveal from '@/components/media/Reveal';
 import SiteImage from '@/components/media/SiteImage';
 import EventRows from '@/components/ui/EventRows';
 import { getArchdeaconries, getEvents, getNews, getSermons } from '@/lib/api';
-import { longDate, today } from '@/lib/format';
+import { longDate } from '@/lib/format';
+import { isOver } from '@/lib/events/schema';
 
 export const metadata: Metadata = pageMetadata('/');
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [events, news, sermons, archdeaconries] = await Promise.all([getEvents(), getNews(), getSermons(), getArchdeaconries()]);
-  const upcoming = events.filter((e) => e.date >= today()).sort((a, b) => a.date.localeCompare(b.date));
-  const recent = events.filter((e) => e.date < today()).sort((a, b) => b.date.localeCompare(a.date));
+  const upcoming = events.filter((e) => !isOver(e)).sort((a, b) => a.date.localeCompare(b.date));
+  const recent = events.filter((e) => isOver(e)).sort((a, b) => b.date.localeCompare(a.date));
   const sermon = sermons[0];
 
   return (

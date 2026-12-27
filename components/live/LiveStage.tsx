@@ -7,7 +7,6 @@ import Link from 'next/link';
 import YouTubePlayer from '@/components/media/YouTubePlayer';
 import ShareButton from '@/components/media/ShareButton';
 import { parseYouTube, safeYouTubeLink } from '@/lib/live/youtube';
-import { useCms } from '@/lib/cms/store';
 import { SITE } from '@/lib/site';
 import type { Broadcast } from '@/lib/live/types';
 
@@ -15,12 +14,11 @@ const when = (v: string) => (v ? new Date(`${v}:00+01:00`).toLocaleString('en-GB
 
 export default function LiveStage({ published, confirmedLive }: { published: Broadcast; confirmedLive: boolean }) {
   const router = useRouter();
-  const preview = useCms().broadcast;
-  const b = preview ?? published;
+  const b = published;
   const source = parseYouTube(b.url);
   const link = safeYouTubeLink(b.url);
   const showPlayer = !!source && b.status !== 'offline';
-  const live = !preview && confirmedLive;
+  const live = confirmedLive;
 
   // Pick up a broadcast that starts while the page is open.
   useEffect(() => {
@@ -28,11 +26,10 @@ export default function LiveStage({ published, confirmedLive }: { published: Bro
     return () => clearInterval(timer);
   }, [router]);
 
-  const badge = live ? 'Live now' : b.status === 'upcoming' ? 'Coming up' : b.status === 'live' ? (preview ? 'Marked live in preview' : 'Broadcast') : 'Off air';
+  const badge = live ? 'Live now' : b.status === 'upcoming' ? 'Coming up' : b.status === 'live' ? 'Broadcast' : 'Off air';
 
   return (
     <section className="on-dark bg-night pb-14 text-white">
-      {preview && <p role="note" className="bg-gold px-4 py-2 text-center text-sm font-bold text-night">Demo preview from the content desk, visible only in this browser. Visitors do not see it.</p>}
       <div className="wrap pt-8 sm:pt-12">
         <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-1.5 text-sm font-bold">
           {live && <span aria-hidden="true" className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#ff3347]" />}
@@ -44,7 +41,7 @@ export default function LiveStage({ published, confirmedLive }: { published: Bro
             <YouTubePlayer source={source} title={b.title || 'Diocesan broadcast'} />
           ) : (
             <div className="relative flex min-h-[18rem] flex-col items-center justify-center overflow-hidden bg-crimson-deep p-6 text-center sm:aspect-video lg:aspect-[21/9]">
-              {b.thumbnail && <Image src={b.thumbnail} alt="" fill unoptimized={b.thumbnail.startsWith('data:')} sizes="(max-width: 1300px) 100vw, 1300px" className="object-cover opacity-30" />}
+              {b.thumbnail && <Image src={b.thumbnail} alt="" fill sizes="(max-width: 1300px) 100vw, 1300px" className="object-cover opacity-30" />}
               <div className="relative">
                 <Image src="/images/crest.png" alt="" width={80} height={94} className="mx-auto h-20 w-auto sm:h-28" />
                 <p className="mt-5 font-display text-3xl sm:text-5xl">{b.status === 'upcoming' ? 'We will be with you shortly' : 'No broadcast right now'}</p>

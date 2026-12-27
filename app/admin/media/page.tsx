@@ -3,12 +3,11 @@
 import { useState, type FormEvent } from 'react';
 import { useRole } from '@/components/admin/AdminShell';
 import { AdminTitle, StatusTag } from '@/components/admin/ui';
-import { addMedia, submitChange, useCms } from '@/lib/cms/store';
-import { toDataUrl } from '@/lib/cms/image';
+import { submitChange, uploadImage, useCms } from '@/lib/cms/store';
+import { compressImage } from '@/lib/cms/image';
 import type { MediaAsset } from '@/lib/cms/types';
 
 const ALBUMS = ['Worship', 'Synod', 'Bishop', 'Youth', 'Women', 'Places', 'Website'];
-const FULL = 'This browser has no room left to save. Use a smaller photo or clear old demo data.';
 
 function Details({ asset }: { asset?: MediaAsset }) {
   return (
@@ -36,7 +35,6 @@ export default function MediaLibrary() {
   const [busy, setBusy] = useState(false);
 
   const shown = media.filter((m) => (album === 'All' || m.album === album) && `${m.caption} ${m.alt}`.toLowerCase().includes(query.toLowerCase()));
-  const sent = role === 'bishop' ? 'Saved and published in this browser.' : 'Sent to the Bishop for approval.';
 
   async function upload(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -45,21 +43,26 @@ export default function MediaLibrary() {
     if (!file) return;
     setBusy(true);
     try {
-      const ok = addMedia(role, { src: await toDataUrl(file), ...values(form) });
-      setMessage(ok ? sent : FULL);
-      if (ok) form.reset();
-    } catch {
-      setMessage('That file could not be read. Choose a JPG, PNG or WebP image.');
+      const v = values(form);
+      const url = await uploadImage(await compressImage(file));
+      setMessage(await submitChange({ kind: 'media', url, ...v }, `New photo: ${v.caption}`));
+      form.reset();
+    } catch (err) {
+      setMessage((err as Error).message);
     }
     setBusy(false);
   }
 
-  function edit(e: FormEvent<HTMLFormElement>) {
+  async function edit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!editing) return;
     const v = values(e.currentTarget);
-    setMessage(submitChange(role, { kind: 'media-edit', assetId: editing.id, ...v }, `Caption update: ${v.caption}`) ? sent : FULL);
-    setEditing(null);
+    try {
+      setMessage(await submitChange({ kind: 'media-edit', assetId: editing.id, ...v }, `Caption update: ${v.caption}`));
+      setEditing(null);
+    } catch (err) {
+      setMessage((err as Error).message);
+    }
   }
 
   return (
@@ -90,12 +93,12 @@ export default function MediaLibrary() {
               {['All', ...new Set(media.map((m) => m.album))].map((a) => <option key={a}>{a}</option>)}
             </select>
           </div>
-          {shown.length === 0 && <p className="text-muted">No photos match. Clear the search or choose another album.</p>}
+          {shown.length === 0 && <p className="text-muted">{media.length ? 'No photos match. Clear the search or choose another album.' : 'No photos have been uploaded yet.'}</p>}
           <ul className="grid gap-4 sm:grid-cols-2 2xl:grid-cols-3">
             {shown.map((m) => (
               <li key={m.id} className="panel overflow-hidden">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.src} alt={m.alt} className="aspect-[4/3] w-full object-cover object-top" />
+                <img src={m.url} alt={m.alt} className="aspect-[4/3] w-full object-cover object-top" />
                 <div className="space-y-2 p-4">
                   <p className="font-bold">{m.caption}</p>
                   <p className="text-sm text-muted">{m.album}</p>

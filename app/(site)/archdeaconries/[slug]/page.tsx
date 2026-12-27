@@ -5,9 +5,6 @@ import { notFound } from 'next/navigation';
 import PageHeader from '@/components/ui/PageHeader';
 import { getArchdeaconry, getArchdeaconries } from '@/lib/api';
 
-/** Unknown ids are a real 404, not a streamed page with status 200. */
-export const dynamicParams = false;
-
 export async function generateStaticParams() {
   return (await getArchdeaconries()).map((a) => ({ slug: a.slug }));
 }

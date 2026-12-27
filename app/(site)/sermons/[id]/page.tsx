@@ -12,9 +12,6 @@ import { getSermon, getSermons } from '@/lib/api';
 import { parseYouTube, watchUrl } from '@/lib/live/youtube';
 import { longDate } from '@/lib/format';
 
-/** Unknown ids are a real 404, not a streamed page with status 200. */
-export const dynamicParams = false;
-
 export async function generateStaticParams() {
   return (await getSermons()).map((s) => ({ id: s.id }));
 }

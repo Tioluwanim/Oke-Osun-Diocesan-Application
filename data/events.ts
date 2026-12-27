@@ -13,7 +13,7 @@ function itineraryEvent(
     title,
     slug: id,
     date,
-    time: '9:00 AM',
+    time: '', // the itinerary gives dates only
     location,
     description,
     organizer,

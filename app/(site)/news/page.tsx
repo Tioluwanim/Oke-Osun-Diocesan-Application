@@ -8,6 +8,8 @@ import { longDate } from '@/lib/format';
 
 export const metadata: Metadata = pageMetadata('/news');
 
+export const revalidate = 60;
+
 export default async function NewsPage() {
   const [lead, ...rest] = await getNews();
   return (

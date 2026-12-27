@@ -14,6 +14,8 @@ import { clergy } from '@/data/clergy';
 import { dioceses } from '@/data/dioceses';
 import { groups } from '@/data/groups';
 import { archdeaconries } from '@/data/archdeaconries';
+import { publicGet } from '@/lib/backend';
+import { getPublicContent } from '@/lib/cms/public';
 import type {
   Event, Sermon, NewsArticle, Program, Registration, ClergyMember, Diocese, Group, Archdeaconry,
 } from '@/types';
@@ -35,12 +37,33 @@ async function resolve<T>(value: T): Promise<T> {
   // return res.json();
 }
 
+/**
+ * The built-in calendar plus events saved in the content desk (or the mobile app) and
+ * marked for the website. A saved event whose slug matches a built-in id replaces it.
+ */
 export async function getEvents(): Promise<Event[]> {
-  return resolve(events);
+  const data = await publicGet<{ events: any[] }>('/events/?limit=100');
+  const saved = data?.events ?? [];
+  const replaced = new Set(saved.map((e) => e.slug).filter(Boolean));
+  const fromService: Event[] = saved.filter((e) => e.showOnWebsite).map((e) => ({
+    id: e.slug || e.id, slug: e.slug || e.id, title: e.title, date: e.date, time: e.time ?? '', location: e.location ?? '',
+    description: e.description ?? '', organizer: e.organizer || 'Diocesan Secretariat', image: e.image || undefined,
+    registrationRequired: !!e.registrationUrl, registrationUrl: e.registrationUrl || undefined,
+    endDate: e.endDate || undefined, endTime: e.endTime || undefined, eventStatus: e.eventStatus || undefined,
+    previousStartDate: e.previousStartDate || undefined, attendanceMode: e.attendanceMode || undefined,
+    address: e.address || undefined, onlineUrl: e.onlineUrl || undefined, performers: e.performers ?? [],
+    admission: e.admission || undefined, price: e.price ?? undefined, registrationOpens: e.registrationOpens || undefined,
+  }));
+  // A built-in event's end date can come from its own programme record.
+  const fixtures = events.filter((e) => !replaced.has(e.id)).map((e) => {
+    const programme = programs.find((p) => e.registrationUrl === `/programs/${p.id}` && p.date === e.date);
+    return { ...e, endDate: e.endDate ?? programme?.endDate };
+  });
+  return [...fromService, ...fixtures];
 }
 
 export async function getEvent(id: string): Promise<Event | undefined> {
-  return resolve(events.find((e) => e.id === id || e.slug === id));
+  return (await getEvents()).find((e) => e.id === id || e.slug === id);
 }
 
 export async function getSermons(): Promise<Sermon[]> {
@@ -52,11 +75,12 @@ export async function getSermon(id: string): Promise<Sermon | undefined> {
 }
 
 export async function getNews(): Promise<NewsArticle[]> {
-  return resolve(news);
+  const published = (await getPublicContent()).news.map((n) => ({ ...n, image: n.image || undefined, verified: true }));
+  return [...published, ...news];
 }
 
 export async function getNewsArticle(slug: string): Promise<NewsArticle | undefined> {
-  return resolve(news.find((n) => n.slug === slug));
+  return (await getNews()).find((n) => n.slug === slug);
 }
 
 export async function getPrograms(): Promise<Program[]> {

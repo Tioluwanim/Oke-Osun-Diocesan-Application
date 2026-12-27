@@ -10,7 +10,22 @@ export interface Event {
   image?: string;
   registrationRequired: boolean;
   registrationUrl?: string;
+  endDate?: string;
+  endTime?: string;
+  eventStatus?: EventStatus;
+  previousStartDate?: string;
+  attendanceMode?: AttendanceMode;
+  address?: string;
+  onlineUrl?: string;
+  performers?: { name: string; type: 'Person' | 'PerformingGroup' }[];
+  /** Only set when an editor has confirmed it. */
+  admission?: '' | 'free' | 'paid';
+  price?: number;
+  registrationOpens?: string;
 }
+
+export type EventStatus = 'scheduled' | 'postponed' | 'rescheduled' | 'cancelled' | 'movedOnline';
+export type AttendanceMode = 'offline' | 'online' | 'mixed';
 
 export interface Sermon {
   id: string;
@@ -38,6 +53,8 @@ export interface NewsArticle {
   category: string;
   author: string;
   image?: string;
+  /** Published through the content desk, so it is not one of the sample entries. */
+  verified?: boolean;
 }
 
 export interface Program {
