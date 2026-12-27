@@ -1,3 +1,4 @@
+import ChurchYear from '@/components/church/ChurchYear';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -59,6 +60,7 @@ export default async function EventsPage() {
       <PageHeader path="/events" title="Events and programmes" intro="Worship, fellowship, retreats and ministry opportunities across the Diocese." crumbs={[{ label: 'Events' }]} />
 
       {open.length > 0 && programmes}
+      {upcoming.length === 0 && <ChurchYear />}
       <EventsBrowser upcoming={upcoming} past={past} />
       {open.length === 0 && programmes}
     </>

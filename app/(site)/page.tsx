@@ -1,3 +1,4 @@
+import ChurchYear from '@/components/church/ChurchYear';
 import { pageMetadata } from '@/lib/seo';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -63,6 +64,8 @@ export default async function HomePage() {
       </section>
 
       <Mosaic />
+
+      <ChurchYear />
 
       <section className="section on-dark bg-crimson-deep text-white">
         <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.4fr]">

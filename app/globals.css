@@ -36,6 +36,7 @@
 @layer components {
   .wrap { width: min(100% - clamp(2.5rem, 7vw, 7rem), 82rem); margin-inline: auto; }
   .section { padding-block: clamp(4rem, 8vw, 7.5rem); }
+  .arch-top { border-radius: 999px 999px 0 0; }
   .lead { font-size: clamp(1.1rem, 1.4vw, 1.3rem); color: var(--color-muted); max-width: 62ch; }
 
   /* The lancet arch: the cathedral's windows and the mitre on the crest. */
