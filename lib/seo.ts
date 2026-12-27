@@ -18,7 +18,7 @@ export const FULL_NAME = 'Anglican Diocese of Oke-Osun';
 export const CONFIRMED = { news: false, sermons: false, clergy: false };
 
 export const PAGES = {
-  '/': { title: `${FULL_NAME} | Official website`, description: 'The Anglican Diocese of Oke-Osun, Church of Nigeria, based in Gbongan, Osun State: the Bishop, archdeaconries, events, live services and giving.' },
+  '/': { title: `${FULL_NAME} | Official website`, description: 'Official website of the Anglican Diocese of Oke-Osun, Church of Nigeria, in Gbongan, Osun State. Meet the Bishop, explore archdeaconries and see church events.' },
   '/about': { title: 'About the Diocese', description: 'The story, vision and mission of the Anglican Diocese of Oke-Osun in Osun State, Nigeria.' },
   '/about/bishop': { title: 'The Bishop of Oke-Osun', description: 'Meet the Rt. Rev. Oluwagbemiro Ayodele Fabuluje, Diocesan Bishop of the Anglican Diocese of Oke-Osun: welcome, biography and priorities.' },
   '/archdeaconries': { title: 'Archdeaconries in Oke-Osun Diocese', description: 'Find the Anglican archdeaconries of Oke-Osun Diocese, with each archdeacon and headquarters church.' },
@@ -83,6 +83,7 @@ export const siteGraph = () => ({
   '@graph': [
     {
       '@type': 'Organization', '@id': ORG_ID, name: FULL_NAME, alternateName: [NAME, 'Oke-Osun Diocese'], url: SITE_ORIGIN,
+      description: PAGES['/'].description,
       logo: { '@type': 'ImageObject', url: absolute('/images/crest.png'), width: 247, height: 293 },
       email: SITE.email, telephone: SITE.phone,
       address: { '@type': 'PostalAddress', streetAddress: 'Bishopscourt, Alape Area', postOfficeBoxNumber: '251', addressLocality: 'Gbongan', addressRegion: 'Osun State', addressCountry: 'NG' },
