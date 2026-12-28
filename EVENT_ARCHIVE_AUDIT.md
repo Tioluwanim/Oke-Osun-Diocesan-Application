@@ -26,7 +26,7 @@
 ## Still needed
 
 - The poster (upload with album "Poster"), photographs, recordings and photographer names.
-- Portraits of the guest preacher and guest artist.
+- Larger portraits of the guest preacher and guest artist. The ones shown (`public/images/ministers/`) are cut from the flyer and are small. Replace them by uploading to the Media Library, then choosing the photograph beside each person in Events.
 
 ## Search notes
 

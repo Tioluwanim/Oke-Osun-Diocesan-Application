@@ -39,8 +39,8 @@ const jesusCarnival: Event = {
   featured: true,
   participants: [
     { role: 'bishop', name: 'The Rt. Rev’d Oluwagbemiro Ayodele Fabuluje', detail: 'Lord Bishop, Diocese of Oke-Osun', photo: '/images/bishop.png' },
-    { role: 'preacher', name: 'The Rt. Rev’d Dr. Ebenezer Ajayi Adewole', detail: 'Lord Bishop of Lagos South West Diocese' },
-    { role: 'artist', name: 'Lady Evangelist Dr. Bola Are' },
+    { role: 'preacher', name: 'The Rt. Rev’d Dr. Ebenezer Ajayi Adewole', detail: 'Lord Bishop of Lagos South West Diocese', photo: '/images/ministers/adewole.jpg' },
+    { role: 'artist', name: 'Lady Evangelist Dr. Bola Are', photo: '/images/ministers/bola-are.jpg' },
   ],
   performers: [
     { name: 'The Rt. Rev’d Dr. Ebenezer Ajayi Adewole', type: 'Person' },
