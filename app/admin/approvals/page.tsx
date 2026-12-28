@@ -23,11 +23,13 @@ function Preview({ state, request }: { state: CmsState; request: ChangeRequest }
   if (p.kind === 'broadcast') {
     return <p className={box}>{[`Status: ${p.status}`, p.title, p.url, p.startsAt.replace('T', ' '), p.description, p.nextTitle && `Next: ${p.nextTitle} ${p.nextStartsAt.replace('T', ' ')}`].filter(Boolean).join('\n')}</p>;
   }
-  const url = p.kind === 'media-edit' ? state.media.find((m) => m.id === p.assetId)?.url : p.url;
+  const current = p.kind === 'media-edit' ? state.media.find((m) => m.id === p.assetId) : undefined;
+  const video = p.kind === 'media' && p.mediaType === 'video' ? p.url : current?.mediaType === 'video' ? current.url : '';
+  const url = p.kind === 'media-edit' ? p.url || current?.url : p.url;
   return (
     <div className="flex flex-wrap items-start gap-4">
       {p.kind === 'slot' && request.status === 'pending' && figure('On the site now', slotSource(state, p.slot as SlotId))}
-      {figure(p.kind === 'slot' ? 'Proposed' : 'Photo', url)}
+      {video ? <a href={video} target="_blank" rel="noopener noreferrer" className="link">Watch the video before deciding</a> : figure(p.kind === 'slot' ? 'Proposed' : 'Photo', url)}
       {p.kind !== 'slot' && <p className="text-sm">Caption: {p.caption}<br />Description: {p.alt}<br />Album: {p.album}</p>}
     </div>
   );

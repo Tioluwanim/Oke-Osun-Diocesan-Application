@@ -22,6 +22,27 @@ export interface Event {
   admission?: '' | 'free' | 'paid';
   price?: number;
   registrationOpens?: string;
+  theme?: string;
+  scripture?: string;
+  participants?: Participant[];
+  programme?: ProgrammeItem[];
+  /** A celebration the Diocese keeps at the front of its archive. */
+  featured?: boolean;
+}
+
+export interface Participant {
+  name: string;
+  role: 'bishop' | 'preacher' | 'artist' | 'other';
+  detail?: string;
+  photo?: string;
+}
+
+export interface ProgrammeItem {
+  date: string;
+  endDate?: string;
+  time?: string;
+  title: string;
+  venue?: string;
 }
 
 export type EventStatus = 'scheduled' | 'postponed' | 'rescheduled' | 'cancelled' | 'movedOnline';

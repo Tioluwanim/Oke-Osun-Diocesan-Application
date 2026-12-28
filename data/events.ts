@@ -21,7 +21,43 @@ function itineraryEvent(
   };
 }
 
+/** As printed on the official flyer. Each date there sits below its activity. */
+const jesusCarnival: Event = {
+  id: 'evt-jesus-carnival-2026',
+  title: 'Jesus Carnival 2026',
+  slug: 'evt-jesus-carnival-2026',
+  date: '2026-11-21',
+  time: '8:00 AM',
+  endTime: '3:00 PM',
+  location: 'Gbongan/Odeomu Anglican Grammar School, Nigeria',
+  theme: 'Walking in Dominion',
+  scripture: 'Genesis 1:26–38',
+  description:
+    'A diocesan celebration on the theme “Walking in Dominion”, billed to feature salvation, healing, the word, impartation, deliverance, miracles, choreography, songs, inspiration, calisthenics and display.',
+  organizer: 'Anglican Diocese of Oke-Osun',
+  registrationRequired: false,
+  featured: true,
+  participants: [
+    { role: 'bishop', name: 'The Rt. Rev’d Oluwagbemiro Ayodele Fabuluje', detail: 'Lord Bishop, Diocese of Oke-Osun', photo: '/images/bishop.png' },
+    { role: 'preacher', name: 'The Rt. Rev’d Dr. Ebenezer Ajayi Adewole', detail: 'Lord Bishop of Lagos South West Diocese' },
+    { role: 'artist', name: 'Lady Evangelist Dr. Bola Are' },
+  ],
+  performers: [
+    { name: 'The Rt. Rev’d Dr. Ebenezer Ajayi Adewole', type: 'Person' },
+    { name: 'Lady Evangelist Dr. Bola Are', type: 'Person' },
+  ],
+  programme: [
+    { date: '2026-11-15', time: '6:00 AM', title: 'Eroya', venue: 'OSBC Ile Awiye, Oke-Bale, Osogbo' },
+    { date: '2026-11-15', time: '7:00 AM', title: 'Public rally, on town basis' },
+    { date: '2026-11-16', endDate: '2026-11-17', time: 'Morning or evening', title: 'House to house evangelism' },
+    { date: '2026-11-18', endDate: '2026-11-20', title: 'Revival, on archdeaconry or town basis' },
+    { date: '2026-11-21', time: '8:00 AM to 3:00 PM', title: 'Jesus Carnival', venue: 'Gbongan/Odeomu Anglican Grammar School' },
+    { date: '2026-11-22', time: 'By 10:00 AM', title: 'Thanksgiving in individual churches' },
+  ],
+};
+
 export const events: Event[] = [
+  jesusCarnival,
   {
     id: 'evt-synod-2026',
     title: 'Annual Diocesan Synod',
@@ -134,7 +170,6 @@ export const events: Event[] = [
   itineraryEvent('evt-ladies-girls-camp-2026', 'Ladies and Girls Guild Camp', '2026-10-23', 'Bishop’s Court', 'Diocesan Women Organisations'),
   itineraryEvent('evt-efac-convention-2026', 'Diocesan EFAC Convention', '2026-10-30', 'St. Paul’s Cathedral'),
   itineraryEvent('evt-divccon-2026', 'DIVCCON 2026', '2026-11-09', 'National Christian Centre, Abuja'),
-  itineraryEvent('evt-jesus-carnival-2026', 'Jesus Carnival', '2026-11-15', 'Gbongan and Ode-Omu Anglican Grammar School'),
   itineraryEvent('evt-advent-sunday-2026', 'Advent Sunday', '2026-11-30', 'All Churches'),
   itineraryEvent('evt-diocesan-praise-power-night-2026', 'Diocesan Praise and Power Night', '2026-12-18', 'St. Paul’s Cathedral'),
   itineraryEvent('evt-stewards-year-end-2026', 'Guild of Stewards End-of-Year Get-Together', '2026-12-19', 'Bishop’s Court'),

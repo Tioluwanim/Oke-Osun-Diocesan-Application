@@ -10,7 +10,7 @@ import { call, fail, refresh, sameOrigin, setTokens, type Tokens } from '../cook
 export const dynamic = 'force-dynamic';
 
 const ID = '[a-f0-9]{24}';
-const ALLOWED = new RegExp(`^(cms/(state|changes(/${ID}/review)?|news/${ID})|events(/${ID})?|admin/users(/invite|/${ID}/(approve|suspend|role))?|uploads)$`);
+const ALLOWED = new RegExp(`^(cms/(state|changes(/${ID}/review)?|news/${ID})|events(/${ID})?|admin/users(/invite|/${ID}/(approve|suspend|role))?|uploads|media/(config|sign|${ID}))$`);
 
 async function handle(req: NextRequest, { params }: { params: { path: string[] } }) {
   const path = params.path.join('/');

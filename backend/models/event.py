@@ -12,6 +12,24 @@ class Performer(BaseModel):
     type: Literal["Person", "PerformingGroup"] = "Person"
 
 
+PHOTO = r"^$|^/images/[\w.\-/]+$|^https://(res\.cloudinary\.com|storage\.googleapis\.com)/[\w.\-/,]+$"
+
+
+class Participant(BaseModel):
+    name: str = Field(min_length=2, max_length=160)
+    role: Literal["bishop", "preacher", "artist", "other"] = "other"
+    detail: str = Field("", max_length=200)
+    photo: str = Field("", pattern=PHOTO)
+
+
+class ProgrammeItem(BaseModel):
+    date: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    endDate: str = Field("", pattern=DATE)
+    time: str = Field("", max_length=60)
+    title: str = Field(min_length=2, max_length=300)
+    venue: str = Field("", max_length=200)
+
+
 class WebsiteFields(BaseModel):
     """Optional details used by the website and its search markup. The mobile app can ignore them."""
     endDate: Optional[str] = Field(None, pattern=DATE)
@@ -21,7 +39,12 @@ class WebsiteFields(BaseModel):
     attendanceMode: Optional[Literal["offline", "online", "mixed"]] = None
     address: Optional[str] = Field(None, max_length=300)
     onlineUrl: Optional[str] = Field(None, pattern=LINK)
-    image: Optional[str] = Field(None, pattern=r"^$|^/images/[\w.\-]+$|^https://storage\.googleapis\.com/[\w.\-/]+$")
+    image: Optional[str] = Field(None, pattern=PHOTO)
+    theme: Optional[str] = Field(None, max_length=200)
+    scripture: Optional[str] = Field(None, max_length=100)
+    participants: Optional[list[Participant]] = Field(None, max_length=20)
+    programme: Optional[list[ProgrammeItem]] = Field(None, max_length=60)
+    featured: Optional[bool] = None
     organizer: Optional[str] = Field(None, max_length=120)
     performers: Optional[list[Performer]] = Field(None, max_length=30)
     admission: Optional[Literal["", "free", "paid"]] = None

@@ -3,6 +3,8 @@
 /** The staff area's view of the content service. Roles are enforced there, not here. */
 import { useSyncExternalStore } from 'react';
 import { SLOTS, type SlotId } from './slots';
+import { compressImage } from './image';
+import { asMedia } from '@/lib/media';
 import type { ChangePayload, CmsState, Status } from './types';
 
 let queue: Promise<unknown> = Promise.resolve();
@@ -37,7 +39,8 @@ const subscribe = (l: () => void) => (listeners.add(l), () => { listeners.delete
 export const useCms = () => useSyncExternalStore(subscribe, () => state, () => EMPTY);
 
 export async function loadCms() {
-  state = await api<CmsState>('cms/state');
+  const next = await api<CmsState>('cms/state');
+  state = { ...next, media: next.media.map(asMedia) };
   listeners.forEach((l) => l());
 }
 
@@ -53,11 +56,33 @@ export async function review(id: string, status: 'approved' | 'rejected', note: 
   await loadCms();
 }
 
-export async function uploadImage(file: Blob): Promise<string> {
+export async function deleteMedia(id: string) {
+  await api(`media/${id}`, { method: 'DELETE' });
+  await loadCms();
+}
+
+/**
+ * Sends a photograph straight from the browser to Cloudinary using a signature from the
+ * content service. Where Cloudinary is not set up, the older storage route is tried.
+ * Re-encoding first also strips location data that phones hide in photographs.
+ */
+export async function uploadImage(file: File): Promise<{ publicId: string } | { url: string }> {
+  const { images } = await api<{ images: boolean }>('media/config').catch(() => ({ images: false }));
+  const photo = await compressImage(file, images ? 2560 : 1600);
   const form = new FormData();
-  form.append('file', file, 'photo.jpg');
-  form.append('folder', 'uploads');
-  return (await api<{ url: string }>('uploads', { method: 'POST', body: form })).url;
+  if (!images) {
+    form.append('file', photo, 'photo.jpg');
+    form.append('folder', 'uploads');
+    return { url: (await api<{ url: string }>('uploads', { method: 'POST', body: form })).url };
+  }
+  const ticket = await api<{ uploadUrl: string; fields: Record<string, string>; maxBytes: number }>('media/sign', { method: 'POST' });
+  if (photo.size > ticket.maxBytes) throw new Error(`${file.name} is too large even after resizing.`);
+  Object.entries(ticket.fields).forEach(([k, v]) => form.append(k, String(v)));
+  form.append('file', photo, 'photo.jpg');
+  const res = await fetch(ticket.uploadUrl, { method: 'POST', body: form });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error?.message ?? `${file.name} did not upload.`);
+  return { publicId: data.public_id };
 }
 
 export const slotSource = (s: CmsState, slot: SlotId) => s.slots[slot]?.url ?? SLOTS[slot].src;
@@ -65,5 +90,5 @@ export const slotSource = (s: CmsState, slot: SlotId) => s.slots[slot]?.url ?? S
 /** Built-in photographs and approved uploads: everything that may be placed on the site. */
 export function approvedPhotos(s: CmsState) {
   const builtIn = new Map(Object.values(SLOTS).map((x) => [x.src, { url: x.src, alt: x.alt, caption: x.alt }]));
-  return [...s.media.filter((m) => m.status === 'approved'), ...builtIn.values()];
+  return [...s.media.filter((m) => m.status === 'approved' && m.mediaType === 'image'), ...builtIn.values()];
 }

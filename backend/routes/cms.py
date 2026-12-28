@@ -8,13 +8,14 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from database import db
 from middleware.auth import require_admin, require_staff
-from models.cms import Review, SubmitChange
+from models.cms import Review, SubmitChange, youtube_id
+from services import cloudinary
 from utils.audit import log_audit
 from utils.helpers import format_doc, sanitize_string, utcnow, validate_object_id
 
 router = APIRouter()
 
-_TEXT = ("alt", "caption", "album", "title", "description", "nextTitle", "headline", "summary", "body", "category")
+_TEXT = ("alt", "caption", "album", "title", "description", "nextTitle", "credit", "headline", "summary", "body", "category")
 
 
 def _clean(payload: dict) -> dict:
@@ -34,9 +35,39 @@ async def _check(p: dict) -> None:
         await _asset(p["assetId"])
     for field in ("url", "image", "thumbnail"):
         value = p.get(field, "")
-        if p["kind"] in ("slot", "news", "broadcast") and value.startswith("https://storage.googleapis.com/"):
+        uploaded = value.startswith(("https://storage.googleapis.com/", "https://res.cloudinary.com/"))
+        if uploaded and (p["kind"] in ("slot", "news", "broadcast") or field == "thumbnail"):
             if not await db.cms_assets.find_one({"url": value, "status": "approved"}):
                 raise HTTPException(status_code=400, detail="Choose an approved photo")
+
+
+DETAILS = ("alt", "caption", "album", "title", "credit", "eventIds", "order", "featured", "hidden", "duration")
+
+
+def _details(p: dict) -> dict:
+    fields = {k: p[k] for k in DETAILS}
+    fields["thumbnailUrl"] = p["thumbnail"]
+    return fields
+
+
+async def _source(p: dict) -> dict:
+    """Where the file really lives. Addresses of uploads come from Cloudinary, not from the browser."""
+    if p["mediaType"] == "video":
+        video = youtube_id(p["url"])
+        return {"mediaType": "video", "provider": "youtube", "providerId": video, "url": f"https://www.youtube.com/watch?v={video}"}
+    if p["publicId"]:
+        return {"mediaType": "image", "provider": "cloudinary", "providerId": p["publicId"], "url": await cloudinary.verify(p["publicId"])}
+    return {"mediaType": "image", "provider": "gcs" if p["url"].startswith("https://storage") else "site", "providerId": "", "url": p["url"]}
+
+
+def public_media(m: dict) -> dict:
+    return {
+        "id": str(m["_id"]), "url": m["url"], "mediaType": m.get("mediaType", "image"), "provider": m.get("provider", "gcs"),
+        "providerId": m.get("providerId", ""), "thumbnailUrl": m.get("thumbnailUrl", ""), "title": m.get("title", ""),
+        "alt": m["alt"], "caption": m["caption"], "album": m["album"], "credit": m.get("credit", ""),
+        "eventIds": m.get("eventIds", []), "order": m.get("order", 0), "featured": m.get("featured", False),
+        "duration": m.get("duration", ""), "createdAt": m.get("createdAt", ""),
+    }
 
 
 async def _slug(headline: str) -> str:
@@ -53,10 +84,22 @@ async def _publish(change: dict) -> None:
     if kind == "media":
         await db.cms_assets.update_one({"_id": validate_object_id(change["assetId"])}, {"$set": {"status": "approved"}})
     elif kind == "media-edit":
-        await db.cms_assets.update_one(
-            {"_id": validate_object_id(p["assetId"])},
-            {"$set": {k: p[k] for k in ("alt", "caption", "album")}},
-        )
+        fields = _details(p)
+        old = await _asset(p["assetId"]) if p["publicId"] else None
+        if old:
+            fields.update(providerId=p["publicId"], provider="cloudinary", url=p["url"])
+            # Anything showing the old photograph moves to the replacement.
+            for collection, key in ((db.cms_slots, "url"), (db.cms_news, "image"), (db.events, "image"), (db.live_stream, "thumbnail")):
+                await collection.update_many({key: old["url"]}, {"$set": {key: p["url"]}})
+            async for event in db.events.find({"participants.photo": old["url"]}):
+                people = [{**x, "photo": p["url"]} if x.get("photo") == old["url"] else x for x in event["participants"]]
+                await db.events.update_one({"_id": event["_id"]}, {"$set": {"participants": people}})
+        await db.cms_assets.update_one({"_id": validate_object_id(p["assetId"])}, {"$set": fields})
+        if old and old.get("provider") == "cloudinary" and old.get("providerId") != p["publicId"]:
+            try:
+                await cloudinary.destroy(old["providerId"])
+            except HTTPException:
+                pass  # the replacement is live; an unused file left behind does no harm
     elif kind == "slot":
         await db.cms_slots.update_one(
             {"slot": p["slot"]}, {"$set": {"url": p["url"], "alt": p["alt"], "updatedAt": utcnow()}}, upsert=True
@@ -79,7 +122,7 @@ async def _publish(change: dict) -> None:
 async def public_content():
     """Only approved content. No names, emails or pending changes."""
     slots = await db.cms_slots.find({}).to_list(length=100)
-    media = await db.cms_assets.find({"status": "approved"}).sort("createdAt", -1).to_list(length=200)
+    media = await db.cms_assets.find({"status": "approved", "hidden": {"$ne": True}}).sort("createdAt", -1).to_list(length=1000)
     news = await db.cms_news.find({}).sort("date", -1).to_list(length=200)
     live = await db.live_stream.find_one({})
     broadcast = None
@@ -89,7 +132,7 @@ async def public_content():
         broadcast["status"] = live.get("status") or ("live" if live.get("isLive") else "offline")
     return {
         "slots": {s["slot"]: {"url": s["url"], "alt": s["alt"]} for s in slots},
-        "media": [{k: m[k] for k in ("url", "alt", "caption", "album")} for m in media],
+        "media": [public_media(m) for m in sorted(media, key=lambda m: m.get("order", 0))],
         "news": [{**{k: n.get(k, "") for k in ("slug", "headline", "summary", "body", "category", "image", "author", "date")},
                   "id": str(n["_id"])} for n in news],
         "broadcast": broadcast,
@@ -99,7 +142,7 @@ async def public_content():
 @router.get("/state")
 async def staff_state(current_user: dict = Depends(require_staff)):
     public = await public_content()
-    media = await db.cms_assets.find({}).sort("createdAt", -1).to_list(length=500)
+    media = await db.cms_assets.find({}).sort("createdAt", -1).to_list(length=1000)
     changes = await db.cms_changes.find({}).sort("submittedAt", -1).to_list(length=200)
     for c in changes:
         c.pop("submittedByEmail", None)
@@ -117,9 +160,12 @@ async def submit_change(body: SubmitChange, current_user: dict = Depends(require
         "submittedByEmail": current_user["email"], "submittedAt": utcnow(),
     }
     if payload["kind"] == "media":
-        asset = {**{k: payload[k] for k in ("url", "alt", "caption", "album")},
+        asset = {**_details(payload), **await _source(payload),
                  "status": "pending", "uploadedBy": current_user["role"], "createdAt": utcnow()}
         change["assetId"] = str((await db.cms_assets.insert_one(asset)).inserted_id)
+        payload["url"] = asset["url"]  # so reviewers see what they are approving
+    elif payload["kind"] == "media-edit" and payload["publicId"]:
+        payload["url"] = await cloudinary.verify(payload["publicId"])
     if is_admin:
         await _publish(change)
     result = await db.cms_changes.insert_one(change)

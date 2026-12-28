@@ -1,22 +1,30 @@
 import type { Broadcast } from '@/lib/live/types';
+import type { MediaItem } from '@/lib/media';
 
 export type Role = 'bishop' | 'media';
 export type Status = 'pending' | 'approved' | 'rejected';
 
-export interface MediaAsset {
-  id: string;
-  url: string;
+export type MediaAsset = MediaItem & { status: Status; hidden?: boolean; uploadedBy?: string };
+
+export interface MediaDetails {
   alt: string;
   caption: string;
   album: string;
-  status: Status;
+  title?: string;
+  credit?: string;
+  eventIds?: string[];
+  order?: number;
+  featured?: boolean;
+  hidden?: boolean;
+  thumbnail?: string;
+  duration?: string;
 }
 
 export interface NewsFields { headline: string; summary: string; body: string; category: string; image: string }
 
 export type ChangePayload =
-  | { kind: 'media'; url: string; alt: string; caption: string; album: string }
-  | { kind: 'media-edit'; assetId: string; alt: string; caption: string; album: string }
+  | ({ kind: 'media'; mediaType?: 'image' | 'video'; url?: string; publicId?: string } & MediaDetails)
+  | ({ kind: 'media-edit'; assetId: string; publicId?: string; url?: string } & MediaDetails)
   | { kind: 'slot'; slot: string; url: string; alt: string }
   | ({ kind: 'broadcast' } & Broadcast)
   | ({ kind: 'news' } & NewsFields);

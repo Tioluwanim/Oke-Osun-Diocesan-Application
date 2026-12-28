@@ -2,7 +2,7 @@
 const nextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [{ protocol: 'https', hostname: 'storage.googleapis.com' }],
+    remotePatterns: ['storage.googleapis.com', 'res.cloudinary.com', 'i.ytimg.com'].map((hostname) => ({ protocol: 'https', hostname })),
   },
   async redirects() {
     return [{ source: '/programs', destination: '/events', permanent: true }];

@@ -2,11 +2,21 @@
 import re
 from typing import Annotated, Literal, Optional, Union
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
-# Uploaded files live in Google Cloud Storage; built-in photographs ship with the website.
-_IMAGE = re.compile(r"^(https://storage\.googleapis\.com/[\w.\-/]+|/images/[\w.\-]+)$")
+# Uploads live in Cloudinary (older ones in Google Cloud Storage); built-in photographs ship with the website.
+_IMAGE = re.compile(r"^(https://res\.cloudinary\.com/[\w.\-/,]+|https://storage\.googleapis\.com/[\w.\-/]+|/images/[\w.\-/]+)$")
 _YOUTUBE = re.compile(r"^([\w-]{11}|https://(www\.|m\.)?(youtube\.com|youtu\.be)/\S+)$")
+_VIDEO_ID = re.compile(r"(?:^|youtu\.be/|[?&]v=|/(?:embed|live|shorts)/)([\w-]{11})(?:$|[?&#/])")
+
+
+def youtube_id(value: str) -> str | None:
+    if not _YOUTUBE.match(value or ""):
+        return None
+    found = _VIDEO_ID.search(value)
+    return found.group(1) if found else None
+
+
 _LOCAL_TIME = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})?$")
 
 
@@ -16,27 +26,48 @@ def _image(value: str) -> str:
     return value
 
 
-class MediaChange(BaseModel):
-    kind: Literal["media"]
-    url: str
+class MediaDetails(BaseModel):
+    """What an editor may say about a photograph or a recording."""
     alt: str = Field(min_length=3, max_length=300)
-    caption: str = Field(min_length=1, max_length=200)
+    caption: str = Field(min_length=1, max_length=500)
     album: str = Field(min_length=1, max_length=60)
+    title: str = Field("", max_length=200)
+    credit: str = Field("", max_length=120)
+    eventIds: list[Annotated[str, Field(pattern=r"^[a-z0-9-]{1,100}$")]] = Field(default_factory=list, max_length=20)
+    order: int = Field(0, ge=0, le=9999)
+    featured: bool = False
+    hidden: bool = False
+    thumbnail: str = ""
+    duration: str = Field("", pattern=r"^(\d{1,2}:)?(\d{1,2}:\d{2})?$")
 
-    @field_validator("url")
+    @field_validator("thumbnail")
     @classmethod
-    def check_url(cls, v):
-        if not v:
-            raise ValueError("An image is required")
+    def check_thumbnail(cls, v):
         return _image(v)
 
 
-class MediaEditChange(BaseModel):
+class MediaChange(MediaDetails):
+    kind: Literal["media"]
+    mediaType: Literal["image", "video"] = "image"
+    # Images: the Cloudinary public ID. Videos: a YouTube link or ID in url.
+    publicId: str = Field("", pattern=r"^[\w\-/]{0,200}$")
+    url: str = ""
+
+    @model_validator(mode="after")
+    def check_source(self):
+        if self.mediaType == "video":
+            if not youtube_id(self.url):
+                raise ValueError("Enter a YouTube link or video ID")
+        elif not self.publicId and not _image(self.url):
+            raise ValueError("An image is required")
+        return self
+
+
+class MediaEditChange(MediaDetails):
     kind: Literal["media-edit"]
     assetId: str
-    alt: str = Field(min_length=3, max_length=300)
-    caption: str = Field(min_length=1, max_length=200)
-    album: str = Field(min_length=1, max_length=60)
+    # Set only when the photograph itself is being replaced.
+    publicId: str = Field("", pattern=r"^[\w\-/]{0,200}$")
 
 
 class SlotChange(BaseModel):

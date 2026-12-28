@@ -9,6 +9,14 @@ from utils.helpers import format_doc, utcnow, validate_object_id, sanitize_strin
 router = APIRouter()
 
 
+def _sanitize_nested(event: dict) -> None:
+    for key, fields in (("participants", ("name", "detail")), ("programme", ("title", "venue", "time"))):
+        for row in event.get(key) or []:
+            for field in fields:
+                if row.get(field):
+                    row[field] = sanitize_string(row[field])
+
+
 def _check(event: dict, user: dict, date_changed: bool) -> None:
     """Rules that depend on more than one field, or on who is asking."""
     problem = None
@@ -72,7 +80,8 @@ async def create_event(
     _check(event, current_user, True)
     event["title"]       = sanitize_string(event["title"])
     event["description"] = sanitize_string(event.get("description", "") or "")
-    for key in ("location", "address", "organizer"):
+    _sanitize_nested(event)
+    for key in ("location", "address", "organizer", "theme", "scripture"):
         if event.get(key):
             event[key] = sanitize_string(event[key])
     event["createdBy"]   = current_user["email"]
@@ -101,7 +110,8 @@ async def update_event(
     if not update_dict:
         raise HTTPException(status_code=400, detail="No fields to update")
     _check({**existing, **update_dict}, current_user, update_dict.get("date", existing["date"]) != existing["date"])
-    for key in ("title", "description", "location", "address", "organizer"):
+    _sanitize_nested(update_dict)
+    for key in ("title", "description", "location", "address", "organizer", "theme", "scripture"):
         if update_dict.get(key):
             update_dict[key] = sanitize_string(update_dict[key])
     update_dict["updatedAt"] = utcnow()

@@ -6,6 +6,7 @@
  * once wired to the FastAPI backend (see the commented fetch() call), so swapping the
  * data source later is a one-line change per function, not a UI rewrite.
  */
+import { withPoster } from '@/lib/media';
 import { events } from '@/data/events';
 import { sermons } from '@/data/sermons';
 import { news } from '@/data/news';
@@ -53,13 +54,16 @@ export async function getEvents(): Promise<Event[]> {
     previousStartDate: e.previousStartDate || undefined, attendanceMode: e.attendanceMode || undefined,
     address: e.address || undefined, onlineUrl: e.onlineUrl || undefined, performers: e.performers ?? [],
     admission: e.admission || undefined, price: e.price ?? undefined, registrationOpens: e.registrationOpens || undefined,
+    theme: e.theme || undefined, scripture: e.scripture || undefined, participants: e.participants ?? [],
+    programme: e.programme ?? [], featured: !!e.featured,
   }));
   // A built-in event's end date can come from its own programme record.
   const fixtures = events.filter((e) => !replaced.has(e.id)).map((e) => {
     const programme = programs.find((p) => e.registrationUrl === `/programs/${p.id}` && p.date === e.date);
     return { ...e, endDate: e.endDate ?? programme?.endDate };
   });
-  return [...fromService, ...fixtures];
+  const { media } = await getPublicContent();
+  return [...fromService, ...fixtures].map((e) => withPoster(e, media));
 }
 
 export async function getEvent(id: string): Promise<Event | undefined> {

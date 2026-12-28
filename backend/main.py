@@ -31,6 +31,7 @@ from routes.documents import router as documents_router
 from routes.uploads import router as uploads_router
 from routes.payments import router as payments_router
 from routes.cms import router as cms_router
+from routes.media import router as media_router
 
 
 @asynccontextmanager
@@ -149,6 +150,7 @@ app.include_router(bible_studies_router, prefix="/bible-studies", tags=["Bible S
 app.include_router(documents_router,     prefix="/documents",     tags=["Documents"])
 app.include_router(uploads_router,       prefix="/uploads",       tags=["Uploads"])
 app.include_router(cms_router,           prefix="/cms",           tags=["Website CMS"])
+app.include_router(media_router, prefix="/media", tags=["media"])
 app.include_router(payments_router,      prefix="/payments",      tags=["Payments"])
 
 

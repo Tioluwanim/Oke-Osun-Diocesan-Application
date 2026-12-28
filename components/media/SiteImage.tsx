@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from './Img';
 import type { SlotId } from '@/lib/cms/slots';
 import { useSlot } from '@/lib/cms/SiteContent';
 

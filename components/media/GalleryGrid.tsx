@@ -25,7 +25,7 @@ export default function GalleryGrid() {
   const [index, setIndex] = useState<number | null>(null);
 
   // Approved uploads join the built-in photos.
-  const uploads: Photo[] = media.map((m) => ({ src: m.url, alt: m.alt, album: m.album || 'Uploads', w: 1200, h: 900 }));
+  const uploads: Photo[] = media.filter((m) => m.mediaType === 'image').map((m) => ({ src: m.url, alt: m.alt, album: m.album || 'Uploads', w: 1200, h: 900 }));
   const all = [...uploads, ...PHOTOS];
   const albums = ['All', ...new Set(all.map((p) => p.album))];
   const shown = album === 'All' ? all : all.filter((p) => p.album === album);

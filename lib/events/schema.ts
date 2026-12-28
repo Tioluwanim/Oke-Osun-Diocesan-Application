@@ -41,7 +41,7 @@ export function eventJsonLd(e: Event) {
   const endDate = e.endDate || (e.endTime ? e.date : '');
   const bookable = e.eventStatus !== 'cancelled' && !isOver(e);
   const price = e.admission === 'free' ? 0 : e.admission === 'paid' && e.registrationUrl ? e.price : undefined;
-  const ownOrganiser = !e.organizer || e.organizer === 'Diocesan Secretariat';
+  const ownOrganiser = !e.organizer || e.organizer === 'Diocesan Secretariat' || e.organizer === FULL_NAME;
 
   return {
     '@context': 'https://schema.org',
