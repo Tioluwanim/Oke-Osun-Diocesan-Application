@@ -55,7 +55,7 @@ export default async function AboutPage() {
           <div>
             <p className="lead">St. Paul&apos;s is the Cathedral of the Diocese of Oke-Osun, the seat of the Diocesan Bishop.</p>
             <p className="mt-6 border-l-4 border-gold pl-4">
-              <strong>The Ven. Olaniran</strong>
+              <strong>The Ven. O. O. Olaniran</strong>
               <span className="block text-muted">Dean of the Cathedral</span>
             </p>
             {atCathedral.length > 0 && (
