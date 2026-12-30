@@ -85,9 +85,10 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {(news.length > 0 || sermon) && (
       <section className="section">
         <div className="wrap grid gap-16 lg:grid-cols-2">
-          <div>
+          {news.length > 0 && <div>
             <h2>News</h2>
             <ul className="rows mt-8">
               {news.map((n) => (
@@ -99,7 +100,7 @@ export default async function HomePage() {
               ))}
             </ul>
             <Link href="/news" className="link mt-6 inline-block">All news</Link>
-          </div>
+          </div>}
           {sermon && (
             <div className="self-start bg-paper p-8 sm:p-10">
               <h2>Latest sermon</h2>
@@ -112,6 +113,7 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+      )}
 
       <section className="border-t border-line">
         <div className="wrap grid md:grid-cols-2">

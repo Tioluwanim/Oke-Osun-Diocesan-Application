@@ -21,28 +21,28 @@ export default async function EventsPage() {
   const upcoming = events.filter((e) => e.date > today()).sort((a, b) => a.date.localeCompare(b.date));
   const past = events.filter((e) => isOver(e)).sort((a, b) => b.date.localeCompare(a.date));
 
-  const open = programs.filter((p) => p.registrationDeadline >= today());
-  const closed = programs.filter((p) => p.registrationDeadline < today());
+  const open = programs.filter((p) => (p.endDate ?? p.date) >= today());
+  const closed = programs.filter((p) => (p.endDate ?? p.date) < today());
 
   const programmes = (
     <section id="programmes" className="section scroll-mt-20 bg-paper">
       <div className="wrap">
-        <h2>{open.length ? 'Programmes and registration' : 'Past programmes'}</h2>
+        <h2>{open.length ? 'Programmes' : 'Past programmes'}</h2>
         {programs.length === 0 && <EmptyState title="No programmes are listed" />}
         {open.length > 0 && (
           <ul className="rows mt-10">
             {open.map((p) => (
               <li key={p.id} className="grid gap-3 py-6 md:grid-cols-[2fr_1fr_auto] md:items-center md:gap-8">
                 <div><h3>{p.title}</h3><p className="text-muted">{p.location}</p></div>
-                <p>{longDate(p.date)}<span className="block text-sm text-muted">Register by {longDate(p.registrationDeadline)}</span></p>
-                <Link href={`/programs/${p.id}`} className="btn btn-crimson">Register</Link>
+                <p>{longDate(p.date)}</p>
+                <Link href={`/programs/${p.id}`} className="btn btn-crimson">View programme</Link>
               </li>
             ))}
           </ul>
         )}
         {closed.length > 0 && (
           <>
-            {open.length === 0 ? <p className="lead mt-4">Registration has closed for these.</p> : <h3 className="mt-12">Registration closed</h3>}
+            {open.length > 0 && <h3 className="mt-12">Past programmes</h3>}
             <ul className="rows mt-6">
               {closed.map((p) => (
                 <li key={p.id}>

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import PageHeader from '@/components/ui/PageHeader';
 import Reveal from '@/components/media/Reveal';
 import SiteImage from '@/components/media/SiteImage';
+import { getEvents } from '@/lib/api';
+import { longDate } from '@/lib/format';
 
 export const metadata: Metadata = pageMetadata('/about');
 
@@ -23,7 +25,13 @@ const VALUES = [
   ['Service', "We demonstrate God's love through compassionate service."],
 ];
 
-export default function AboutPage() {
+export const revalidate = 60;
+
+export default async function AboutPage() {
+  const atCathedral = (await getEvents())
+    .filter((e) => /cathedral/i.test(e.location))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
   return (
     <>
       <PageHeader path="/about" title="About the Diocese" intro="Serving Christ, serving humanity, transforming communities." slot="about.header" crumbs={[{ label: 'About' }]} />
@@ -34,6 +42,33 @@ export default function AboutPage() {
           <div className="space-y-5">
             <p className="font-display text-2xl leading-snug sm:text-3xl">The Oke-Osun Diocese is part of the Church of Nigeria (Anglican Communion), committed to proclaiming the Gospel of Jesus Christ, strengthening Christian families, raising faithful disciples, and serving communities through education, healthcare, evangelism, and social development.</p>
             <p className="lead">Our Diocese seeks to glorify God by nurturing believers, training clergy and lay leaders, planting churches, and demonstrating Christ&apos;s love through compassionate service. It belongs to the Anglican Province of Ibadan and was established in 1993.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="cathedral" className="section scroll-mt-20 border-t border-line">
+        <div className="wrap grid gap-10 lg:grid-cols-[2fr_3fr]">
+          <div>
+            <h2>The Cathedral</h2>
+            <p className="mt-4 font-display text-2xl text-teal">Cathedral Church of St. Paul, Gbongan, Osun State</p>
+          </div>
+          <div>
+            <p className="lead">St. Paul&apos;s is the Cathedral of the Diocese of Oke-Osun, the seat of the Diocesan Bishop. The fourth Bishop, the Rt. Rev. Joshua Foluso Taiwo, was enthroned here in 2019.</p>
+            {atCathedral.length > 0 && (
+              <>
+                <h3 className="mt-10">Diocesan services and gatherings at the Cathedral</h3>
+                <ul className="rows mt-4">
+                  {atCathedral.map((e) => (
+                    <li key={e.id}>
+                      <Link href={`/events/${e.id}`} className="row-link group grid gap-1 py-3 sm:grid-cols-[2fr_1fr] sm:gap-6">
+                        <span className="font-bold group-hover:text-crimson">{e.title}</span>
+                        <span className="text-muted sm:text-right">{longDate(e.date)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
         </div>
       </section>

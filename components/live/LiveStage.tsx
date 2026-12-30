@@ -47,7 +47,6 @@ export default function LiveStage({ published, confirmedLive }: { published: Bro
                 <p className="mt-5 font-display text-3xl sm:text-5xl">{b.status === 'upcoming' ? 'We will be with you shortly' : 'No broadcast right now'}</p>
                 <p className="mx-auto mt-3 max-w-md text-white/80">{b.status === 'upcoming' && b.startsAt ? `Starts ${when(b.startsAt)}, Nigerian time.` : 'When the Diocese goes live, the service will appear here.'}</p>
                 <div className="mt-6 flex flex-wrap justify-center gap-3">
-                  <Link href="/sermons" className="btn btn-gold btn-sm">Hear recent sermons</Link>
                   {link && <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-sm">Watch on YouTube</a>}
                 </div>
               </div>

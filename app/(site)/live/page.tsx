@@ -5,7 +5,6 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import LiveStage from '@/components/live/LiveStage';
-import EmptyState from '@/components/ui/EmptyState';
 import { getBroadcast } from '@/lib/live/server';
 import { getSermons } from '@/lib/api';
 import { longDate } from '@/lib/format';
@@ -48,14 +47,14 @@ export default async function LivePage() {
         </section>
       )}
 
+      {sermons.length > 0 && (
       <section className="section">
         <div className="wrap grid gap-10 lg:grid-cols-[1fr_2fr]">
           <div>
             <h2>Recent sermons</h2>
             <Link href="/sermons" className="link mt-5 inline-block">All sermons</Link>
           </div>
-          {sermons.length === 0 ? <EmptyState title="No sermons yet" /> : (
-            <ul className="rows">
+          <ul className="rows">
               {sermons.slice(0, 4).map((s) => (
                 <li key={s.id}>
                   <Link href={`/sermons/${s.id}`} className="row-link group block py-5">
@@ -65,9 +64,9 @@ export default async function LivePage() {
                 </li>
               ))}
             </ul>
-          )}
         </div>
       </section>
+      )}
     </>
   );
 }

@@ -5,7 +5,7 @@ export const NAV: NavGroup[] = [
   {
     label: 'The Diocese',
     items: [
-      { label: 'About the Diocese', href: '/about', note: 'Vision, mission and story' },
+      { label: 'About the Diocese', href: '/about', note: 'Vision, mission, Cathedral and story' },
       { label: 'The Bishop', href: '/about/bishop', note: 'Biography and welcome' },
       { label: 'Clergy', href: '/clergy', note: 'Directory' },
       { label: 'Archdeaconries', href: '/archdeaconries', note: 'Find yours' },

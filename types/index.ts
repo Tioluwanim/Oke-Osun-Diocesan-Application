@@ -88,28 +88,9 @@ export interface Program {
   endDate?: string;
   location: string;
   eligibility: string;
-  registrationDeadline: string;
-  availablePlaces: number;
-  totalPlaces: number;
   schedule: { time: string; activity: string }[];
   fee?: string;
   image?: string;
-}
-
-export interface Registration {
-  id: string;
-  programId: string;
-  name: string;
-  phone: string;
-  email: string;
-  parish: string;
-  groupAffiliation?: string;
-  status: 'pending' | 'confirmed' | 'cancelled';
-  hostel?: string;
-  room?: string;
-  checkIn?: string;
-  qrData?: string;
-  createdAt: string;
 }
 
 export interface ClergyMember {

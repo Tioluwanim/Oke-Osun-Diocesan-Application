@@ -2,10 +2,10 @@ import { buildMetadata, snippet } from '@/lib/seo';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import PageHeader from '@/components/ui/PageHeader';
-import RegistrationForm from '@/components/forms/RegistrationForm';
-import EmptyState from '@/components/ui/EmptyState';
+import Notice from '@/components/ui/Notice';
+import { SITE } from '@/lib/site';
 import { getProgram, getPrograms } from '@/lib/api';
-import { longDate, today } from '@/lib/format';
+import { longDate } from '@/lib/format';
 
 export const revalidate = 3600;
 
@@ -16,13 +16,12 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: { params: { id: string } }): Promise<Metadata> {
   const p = await getProgram(params.id);
   if (!p) return {};
-  return buildMetadata({ title: `${p.title}: programme and registration`, description: snippet(`${longDate(p.date)}, ${p.location}. ${p.description}`), path: `/programs/${p.id}`, image: p.image });
+  return buildMetadata({ title: `${p.title}: programme`, description: snippet(`${longDate(p.date)}, ${p.location}. ${p.description}`), path: `/programs/${p.id}`, image: p.image });
 }
 
 export default async function ProgramPage({ params }: { params: { id: string } }) {
   const p = await getProgram(params.id);
   if (!p) notFound();
-  const closed = p.registrationDeadline < today();
 
   return (
     <>
@@ -32,7 +31,7 @@ export default async function ProgramPage({ params }: { params: { id: string } }
           <div>
             <p className="lead">{p.description}</p>
             <dl className="rows mt-8">
-              {[['Who can attend', p.eligibility], ['Registration deadline', longDate(p.registrationDeadline)], ...(p.fee ? [['Fee', p.fee]] : [])].map(([k, v]) => (
+              {[['Who can attend', p.eligibility], ...(p.fee ? [['Fee', p.fee]] : [])].map(([k, v]) => (
                 <div key={k} className="grid gap-1 py-4 sm:grid-cols-[12rem_1fr]"><dt className="text-muted">{k}</dt><dd className="font-bold">{v}</dd></div>
               ))}
             </dl>
@@ -44,7 +43,9 @@ export default async function ProgramPage({ params }: { params: { id: string } }
             </ol>
           </div>
           <div>
-            {closed ? <EmptyState title="Registration has closed" message={`The deadline was ${longDate(p.registrationDeadline)}.`} /> : <RegistrationForm program={p} />}
+            <Notice title="Online registration is not available">
+              For details or to register, contact the Diocesan Secretariat on <a className="link" href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a> or at <a className="link" href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+            </Notice>
           </div>
         </div>
       </section>

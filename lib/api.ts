@@ -18,7 +18,7 @@ import { archdeaconries } from '@/data/archdeaconries';
 import { publicGet } from '@/lib/backend';
 import { getPublicContent } from '@/lib/cms/public';
 import type {
-  Event, Sermon, NewsArticle, Program, Registration, ClergyMember, Diocese, Group, Archdeaconry,
+  Event, Sermon, NewsArticle, Program, ClergyMember, Diocese, Group, Archdeaconry,
 } from '@/types';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -57,11 +57,7 @@ export async function getEvents(): Promise<Event[]> {
     theme: e.theme || undefined, scripture: e.scripture || undefined, participants: e.participants ?? [],
     programme: e.programme ?? [], featured: !!e.featured,
   }));
-  // A built-in event's end date can come from its own programme record.
-  const fixtures = events.filter((e) => !replaced.has(e.id)).map((e) => {
-    const programme = programs.find((p) => e.registrationUrl === `/programs/${p.id}` && p.date === e.date);
-    return { ...e, endDate: e.endDate ?? programme?.endDate };
-  });
+  const fixtures = events.filter((e) => !replaced.has(e.id));
   const { media } = await getPublicContent();
   return [...fromService, ...fixtures].map((e) => withPoster(e, media));
 }
@@ -93,27 +89,6 @@ export async function getPrograms(): Promise<Program[]> {
 
 export async function getProgram(id: string): Promise<Program | undefined> {
   return resolve(programs.find((p) => p.id === id || p.slug === id));
-}
-
-export async function submitRegistration(
-  data: Omit<Registration, 'id' | 'status' | 'createdAt' | 'qrData'>
-): Promise<Registration> {
-  // Real implementation: POST to `${API_URL}/registrations` and return the backend record,
-  // including server-assigned hostel/room allocation and qrData.
-  const registration: Registration = {
-    ...data,
-    id: `DOS-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 89999)}`,
-    status: 'pending',
-    createdAt: new Date().toISOString(),
-    qrData: `${data.programId}:${data.email}`,
-  };
-  return resolve(registration);
-}
-
-export async function getRegistration(id: string): Promise<Registration | undefined> {
-  // Placeholder only — a real lookup requires the backend, since registrations aren't
-  // persisted anywhere in the frontend fixtures.
-  return resolve(undefined);
 }
 
 export async function getDioceseLinks(): Promise<Diocese[]> {

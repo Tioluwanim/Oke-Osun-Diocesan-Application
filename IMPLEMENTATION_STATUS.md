@@ -44,7 +44,9 @@
 - Sermon recordings: none are uploaded yet.
 
 ## Confirm with the diocese before launch
-- `data/clergy.ts`, `data/news.ts`, `data/sermons.ts`: entries look like sample content.
+- Clergy, sermons and built-in news: sample entries removed; add only confirmed records.
+- Online programme registration: switched off (nothing was saved). Needs backend storage.
+- Cathedral (About page): history, Dean and service times still to be supplied.
 - Institution names; service times; phone and email.
 - Archdeaconry count: the data lists 11; the old homepage said 12.
 - Removed until verified: totals for churches, clergy and members; bank account 1234567890; social links (they were `#`).
