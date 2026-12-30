@@ -53,7 +53,11 @@ export default async function AboutPage() {
             <p className="mt-4 font-display text-2xl text-teal">Cathedral Church of St. Paul, Gbongan, Osun State</p>
           </div>
           <div>
-            <p className="lead">St. Paul&apos;s is the Cathedral of the Diocese of Oke-Osun, the seat of the Diocesan Bishop. The fourth Bishop, the Rt. Rev. Joshua Foluso Taiwo, was enthroned here in 2019.</p>
+            <p className="lead">St. Paul&apos;s is the Cathedral of the Diocese of Oke-Osun, the seat of the Diocesan Bishop.</p>
+            <p className="mt-6 border-l-4 border-gold pl-4">
+              <strong>The Ven. Olaniran</strong>
+              <span className="block text-muted">Dean of the Cathedral</span>
+            </p>
             {atCathedral.length > 0 && (
               <>
                 <h3 className="mt-10">Diocesan services and gatherings at the Cathedral</h3>
